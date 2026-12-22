@@ -13,7 +13,20 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" type="image/png" href="icons/favicon-64.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>if ("serviceWorker" in navigator && location.protocol === "https:" && location.pathname.startsWith("/jouer")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
+<script>if ("serviceWorker" in navigator && location.protocol === "https:" && location.pathname.startsWith("/jouer")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(()=>{}));
+(function(){
+  let ev = null;
+  const installed = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true || document.referrer.startsWith("android-app://");
+  addEventListener("beforeinstallprompt", e => { e.preventDefault(); ev = e; const r = document.getElementById("rinst"); if (r) r.hidden = false; });
+  addEventListener("appinstalled", () => { const d = document.getElementById("dinst"); if (d) d.hidden = true; });
+  addEventListener("DOMContentLoaded", () => {
+    const d = document.getElementById("dinst"); if (!d) return;
+    if (installed()) { d.hidden = true; return; }
+    const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    if (ios || /Android/.test(navigator.userAgent)) d.open = false;
+    document.getElementById("binst").addEventListener("click", async () => { if (!ev) return; ev.prompt(); await ev.userChoice.catch(()=>{}); ev = null; document.getElementById("rinst").hidden = true; });
+  });
+})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Poppins:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
 <style>
@@ -192,6 +205,8 @@ body.anim #acts{opacity:.5}
 #btake{margin-top:8px}
 .pub{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #2b5585}.pub span{flex:1}
 .rk td.best{color:#ffd166;font-weight:700}
+#rinst[hidden],#dinst[hidden]{display:none}
+#dinst ol{margin:4px 0 10px;padding-left:1.3em}
 #logl{font-size:13px;color:#bcd6ea;max-height:30vh;overflow:auto;border-top:1px solid #2b5585;margin-top:12px;padding-top:8px}
 </style>
 <div class="ov" id="ovStart">
@@ -213,6 +228,23 @@ body.anim #acts{opacity:.5}
     <p style="display:flex;align-items:center;gap:8px;margin:10px 0 4px"><b style="flex:1">Parties publiques ouvertes</b><button class="bt" id="bpubref" aria-label="Actualiser la liste">↻ Actualiser</button></p>
     <div id="publist"><p class="sub">Touchez « Actualiser » pour voir les parties qui attendent des joueurs.</p></div>
     <div class="row"><button class="bt" id="bstats" style="flex:1">📊 Statistiques et classement</button></div>
+    <details id="dinst"><summary>📲 Installer le jeu sur votre téléphone</summary>
+      <p>Trimaran s’installe comme une appli, avec son icône sur l’écran d’accueil. Il s’ouvre en plein écran et reste jouable sans connexion contre l’ordinateur et en solitaire.</p>
+      <div class="row" id="rinst" hidden><button class="bt main" id="binst" style="flex:1">Installer Trimaran</button></div>
+      <p><b>Sur iPhone ou iPad</b> (avec Safari)</p>
+      <ol>
+        <li>Ouvrez <b>regate-des-atolls.fr/jouer</b> dans <b>Safari</b>.</li>
+        <li>Touchez le bouton <b>Partager</b> (le carré avec une flèche vers le haut), en bas de l’écran ou en haut sur iPad.</li>
+        <li>Faites défiler et touchez <b>« Sur l’écran d’accueil »</b>, puis <b>« Ajouter »</b>.</li>
+      </ol>
+      <p><b>Sur Android</b> (avec Chrome)</p>
+      <ol>
+        <li>Ouvrez <b>regate-des-atolls.fr/jouer</b> dans <b>Chrome</b>.</li>
+        <li>Touchez le bouton <b>« Installer Trimaran »</b> ci-dessus s’il apparaît. Sinon, touchez le menu <b>⋮</b> en haut à droite.</li>
+        <li>Choisissez <b>« Installer l’application »</b> ou <b>« Ajouter à l’écran d’accueil »</b>, puis confirmez.</li>
+      </ol>
+      <p class="sub">L’icône Trimaran apparaît alors avec vos autres applis. Vos réglages, votre nom de skipper et vos parties en ligne sont conservés.</p>
+    </details>
     <details><summary>Règles en bref</summary>
       <ul>
         <li><b>Votre tour</b> : posez une carte côte à côte avec l’archipel, donnez une carte au joueur de droite, repiochez jusqu’à 3.</li>
