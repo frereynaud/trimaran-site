@@ -1,5 +1,5 @@
 // Trimaran – service worker : le jeu reste jouable hors connexion (contre l'ordinateur et en solo).
-const CACHE = "trimaran-v1";
+const CACHE = "trimaran-v2";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
