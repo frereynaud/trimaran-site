@@ -1084,7 +1084,7 @@ async function recordStats(won, score){
   if (G.abandon && !NET.on) return;
   try {
     const {db, f, auth} = await fb(), inc = f.increment, d = {name: myName(), updated: f.serverTimestamp()};
-    if (NET.on){ d.online_games = inc(1); d["n"+G.n] = inc(1); if (won) d.online_wins = inc(1); }
+    if (NET.on){ d.online_games = inc(1); d["n"+G.n] = inc(1); d.online_wins = inc(won ? 1 : 0); }
     else if (G.n === 1){ d.solo_games = inc(1); if (score >= 75) d.solo_75 = inc(1); }
     else { d.bots_games = inc(1); if (won) d.bots_wins = inc(1); }
     await f.setDoc(f.doc(db, "players", auth.currentUser.uid), d, {merge:true});
