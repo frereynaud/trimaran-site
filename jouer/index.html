@@ -159,6 +159,8 @@ body.anim #acts{opacity:.5}
 .card svg{width:100%;height:auto;display:block;filter:drop-shadow(0 3px 4px #0007)}
 .card.sel{transform:translateY(-10px)}
 .card.sel svg{filter:drop-shadow(0 0 0 #fff) drop-shadow(0 0 6px var(--acc))}
+.card.fit{transform:translateY(-6px)}.card.fit svg{filter:drop-shadow(0 0 5px #fff)}
+.card.unfit{opacity:.3}
 .card[disabled]{opacity:.35}
 .card small{display:block;text-align:center;font-size:12px;color:#bcd6ea;margin-top:2px}
 #acts{display:flex;gap:8px;justify-content:center;margin-top:6px;flex-wrap:wrap}
@@ -248,7 +250,7 @@ body.anim #acts{opacity:.5}
     <details><summary>Règles en bref</summary>
       <ul>
         <li><b>Votre tour</b> : posez une carte côte à côte avec l’archipel, donnez une carte au joueur de droite, repiochez jusqu’à 3.</li>
-        <li><b>Pose</b> : sur au moins un côté en contact, les deux pointes ont la même couleur que la voisine. Touchez un emplacement valide (en surbrillance), puis « Tourner » si besoin.</li>
+        <li><b>Pose</b> : sur au moins un côté en contact, les deux pointes ont la même couleur que la voisine. Touchez un emplacement valide (en surbrillance), puis « Tourner » si besoin. Ou touchez d’abord un emplacement en pointillé : les cartes qui peuvent y aller sont mises en avant.</li>
         <li><b>Atoll</b> : six coins de la même couleur autour d’une pointe. Celui qui le ferme capture un vent (0 à 12 milles). À la fin, l’atoll rapporte 7 milles au pavillon de sa couleur.</li>
         <li><b>Hisser les couleurs</b> : une fois par partie, posez votre pavillon à la place d’une carte (contre un côté de sa couleur). Votre couleur est alors connue.</li>
         <li><b>Solitaire</b> : un pavillon, main de 4 cartes, pas de don. Capturez les 9 vents avant que la Mer soit vide, et visez <b>75 milles</b>.</li>
@@ -430,7 +432,7 @@ function atollsAt(key){
 $("bunpass").onclick = ()=>{
   if (!G || G.turn!==0 || G.over || G.phase!=="blocked" || !G.vpass) return;
   G.vpass = false; G.phase = "play"; ui = {sel:null, cell:null, rots:[], ri:0};
-  setMsg("À vous : choisissez une carte, puis un emplacement valide."); render();
+  setMsg("À vous : choisissez une carte, ou touchez un emplacement en pointillé."); render();
 };
 const V = (pl, il, vous) => (pl.human && !NET.on) ? "Vous "+vous : pl.name+" "+il;
 function log(s){ G.log.unshift(s); G.log = G.log.slice(0,60); setMsg(s); }
@@ -453,7 +455,7 @@ function startTurn(){
     else { G.phase = "busy"; later(()=>{ blockedGive(p, botGiveIndex(p)); }, 700); }
     return; }
   G.phase = "play"; render();
-  if (pl.human) setMsg("À vous : choisissez une carte, puis un emplacement valide.");
+  if (pl.human) setMsg("À vous : choisissez une carte, ou touchez un emplacement en pointillé.");
   else { setMsg(pl.name+" réfléchit…"); later(()=>botPlay(p), 750); }
 }
 
@@ -882,7 +884,8 @@ function renderBoard(){
   } else if (!G.over && pl.human && G.turn===0 && G.phase==="play" && !ui.sel){
     /* début du tour : toutes les positions possibles de la main, en pointillé fin */
     for (const key of new Set(allMoves(0).map(m=>m.key)))
-      s += `<polygon points="${polyStr(cellPts(key))}" fill="none" stroke="#ffffffb3" stroke-width=".012" stroke-dasharray=".04 .035"/>`;
+      s += key===ui.zone ? `<polygon points="${polyStr(cellPts(key))}" fill="#FF6B3D33" stroke="#FF6B3D" stroke-width=".025"/>`
+        : `<polygon points="${polyStr(cellPts(key))}" fill="none" stroke="#ffffffb3" stroke-width=".012" stroke-dasharray=".04 .035"/>`;
   }
   $("g").innerHTML = s;
 }
@@ -920,6 +923,8 @@ function miniSVG(card){
   const Ps = [[0,0],[1,0],[0.5,-H]];
   return `<svg viewBox="-0.04 -0.9 1.08 0.94">${cardSVG(Ps, card, 0)}</svg>`;
 }
+function zoneFits(){ return ui.zone && !ui.sel ? sources(0).filter(x=>x.card.t!=="G" && rotsFor(ui.zone, x.card).length) : null; }
+function zoneCls(src, i){ const f = zoneFits(); if (!f) return ""; return f.some(x=>x.src===src && x.i===i) ? "fit" : "unfit"; }
 function renderHand(){
   const pl = G.players[0];
   const myTurn = G.turn===0 && !G.over;
@@ -927,12 +932,13 @@ function renderHand(){
     const sel = ui.sel && ui.sel.src==="h" && ui.sel.i===i;
     let dis = !myTurn;
     if (myTurn && G.phase==="play" && c.t==="G") dis = true;
-    return `<button class="card ${sel?"sel":""}" data-src="h" data-i="${i}" ${dis?"disabled":""} aria-label="Carte ${i+1}">${miniSVG(c)}</button>`;
+    const zc = zoneCls("h", i);
+    return `<button class="card ${sel?"sel":""} ${zc}" data-src="h" data-i="${i}" ${dis?"disabled":""} aria-label="Carte ${i+1}">${miniSVG(c)}</button>`;
   }).join("");
   if (!pl.hoisted) pl.flags.forEach((f,i)=>{
     const sel = ui.sel && ui.sel.src==="f" && ui.sel.i===i;
     const dis = !(myTurn && G.phase==="play");
-    s += `<button class="card ${sel?"sel":""}" data-src="f" data-i="${i}" ${dis?"disabled":""} aria-label="Pavillon ${NOM[f]}" style="flex-basis:66px">${miniSVG({t:"v",c:[f,f,f],flag:true})}<small>${NOM[f]}</small></button>`;
+    s += `<button class="card ${sel?"sel":""} ${zoneCls("f", i)}" data-src="f" data-i="${i}" ${dis?"disabled":""} aria-label="Pavillon ${NOM[f]}" style="flex-basis:66px">${miniSVG({t:"v",c:[f,f,f],flag:true})}<small>${NOM[f]}</small></button>`;
   });
   $("hand").innerHTML = s;
   const placing = myTurn && G.phase==="play" && ui.cell;
@@ -1292,8 +1298,10 @@ $("hand").addEventListener("click", e=>{
   const b = e.target.closest(".card"); if (!b || b.disabled || G.turn!==0 || G.over) return;
   const sel = {src:b.dataset.src, i:+b.dataset.i};
   if (G.phase==="play"){
+    const zone = ui.zone; ui.zone = null;
     ui.sel = sel; ui.cell = null; ui.rots = []; ui.ri = 0;
     const c = selCard();
+    if (zone && c && rotsFor(zone, c).length){ choosePlace(zone); return; }
     const n = frontier().filter(k=>rotsFor(k,c).length).length;
     setMsg(n ? "Touchez un emplacement valide ("+n+" possible"+(n>1?"s":"")+")." : "Cette carte ne peut aller nulle part : choisissez-en une autre.");
   } else if ((G.phase==="give"||G.phase==="blocked") && sel.src==="h"){ ui.sel = sel;
@@ -1318,15 +1326,28 @@ $("bok").onclick = ()=>{
   else if (G.phase==="give" && ui.sel){ const i = ui.sel.i; ui.sel=null; G.phase = "busy"; give(0, i); finishTurn(0); }
   else if (G.phase==="blocked" && ui.sel){ const i = ui.sel.i; ui.sel=null; G.phase = "busy"; blockedGive(0, i); }
 };
-function tapWorld(wx, wy){
-  if (G.turn!==0 || G.over || G.phase!=="play" || !ui.sel) return;
-  const b = -wy/H, a = wx - b/2, i = Math.floor(a), j = Math.floor(b);
-  const key = K([(a-i)+(b-j) < 1 ? "u" : "d", i, j]);
+function choosePlace(key){
   const rots = rotsFor(key, selCard());
-  if (G.board[key] || !rots.length) { setMsg("Pas ici : choisissez un emplacement valide."); return; }
   ui.cell = key; ui.rots = rots; ui.ri = 0;
   setMsg(rots.length>1 ? "« Tourner » pour changer l’orientation, puis « Valider »." : "« Valider » pour poser la carte.");
   render();
+}
+function tapWorld(wx, wy){
+  if (G.turn!==0 || G.over || G.phase!=="play") return;
+  const b = -wy/H, a = wx - b/2, i = Math.floor(a), j = Math.floor(b);
+  const key = K([(a-i)+(b-j) < 1 ? "u" : "d", i, j]);
+  if (!ui.sel){
+    /* aucune carte choisie : on choisit d'abord l'emplacement, la main montre les cartes qui y vont */
+    if (G.board[key] || !allMoves(0).some(m=>m.key===key)){ if (ui.zone){ ui.zone = null; render(); } setMsg("Touchez un emplacement en pointillé, ou choisissez d’abord une carte."); return; }
+    ui.zone = key;
+    const f = zoneFits();
+    if (f.length===1){ ui.zone = null; ui.sel = {src:f[0].src, i:f[0].i}; choosePlace(key); return; }
+    setMsg(f.length+" cartes peuvent aller ici : touchez celle que vous voulez.");
+    render(); return;
+  }
+  const rots = rotsFor(key, selCard());
+  if (G.board[key] || !rots.length) { setMsg("Pas ici : choisissez un emplacement valide."); return; }
+  choosePlace(key);
 }
 /* glisser / pincer / toucher */
 const pts = new Map(); let moved = 0, pinch0 = null;
