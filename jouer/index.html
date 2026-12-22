@@ -880,6 +880,9 @@ function renderBoard(){
     const card = selCard();
     for (const key of frontier()) if (rotsFor(key, card).length)
       s += `<polygon points="${polyStr(cellPts(key))}" fill="#FF6B3D33" stroke="#FF6B3D" stroke-width=".02" stroke-dasharray=".05 .03"/>`;
+    /* les autres emplacements possibles (pour d'autres cartes) restent visibles et sélectionnables */
+    if (G.turn===0) for (const key of new Set(allMoves(0).map(m=>m.key))) if (!rotsFor(key, card).length)
+      s += `<polygon points="${polyStr(cellPts(key))}" fill="none" stroke="#ffffffb3" stroke-width=".012" stroke-dasharray=".04 .035"/>`;
     if (ui.cell) s += cardSVG(cellPts(ui.cell), card, ui.rots[ui.ri], 'opacity=".9"');
   } else if (!G.over && pl.human && G.turn===0 && G.phase==="play" && !ui.sel){
     /* début du tour : toutes les positions possibles de la main, en pointillé fin */
@@ -1336,6 +1339,10 @@ function tapWorld(wx, wy){
   if (G.turn!==0 || G.over || G.phase!=="play") return;
   const b = -wy/H, a = wx - b/2, i = Math.floor(a), j = Math.floor(b);
   const key = K([(a-i)+(b-j) < 1 ? "u" : "d", i, j]);
+  if (ui.sel && !G.board[key] && !rotsFor(key, selCard()).length && allMoves(0).some(m=>m.key===key)){
+    /* emplacement possible pour une autre carte : on repasse en choix par emplacement */
+    ui.sel = null; ui.cell = null; ui.rots = []; ui.ri = 0;
+  }
   if (!ui.sel){
     /* aucune carte choisie : on choisit d'abord l'emplacement, la main montre les cartes qui y vont */
     if (G.board[key] || !allMoves(0).some(m=>m.key===key)){ if (ui.zone){ ui.zone = null; render(); } setMsg("Touchez un emplacement en pointillé, ou choisissez d’abord une carte."); return; }
