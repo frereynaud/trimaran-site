@@ -151,6 +151,7 @@ body.anim #acts{opacity:.5}
     <button class="bt" id="bcancel" hidden>Annuler</button>
     <button class="bt" id="bpass" hidden>Passer</button>
     <button class="bt" id="bunpass" hidden>Ne pas passer</button>
+    <button class="bt" id="btake" hidden>Faire jouer l’absent</button>
   </div>
 </div>
 
@@ -170,6 +171,15 @@ body.anim #acts{opacity:.5}
 .sc th,.sc td{padding:6px 4px;border-bottom:1px solid #2b5585;text-align:center}
 .sc th:first-child,.sc td:first-child{text-align:left}
 .win{color:var(--acc);font-weight:700}
+.h3{font:20px Anton,Impact,sans-serif;letter-spacing:.5px;margin:18px 0 6px;color:#fff}
+.lbl{display:flex;flex-direction:column;gap:6px;font-weight:600;margin:6px 0}
+.sheet input{font:600 16px Poppins,sans-serif;min-height:48px;padding:0 12px;border-radius:12px;border:2px solid #2b5585;background:#0d2a4b;color:#fff}
+.err{color:#ff9b7d;min-height:1.2em;margin:4px 0}
+.code{font:52px Anton,Impact,sans-serif;letter-spacing:10px;text-align:center;margin:4px 0;color:#ffd166}
+#lplayers li{padding:4px 0;font-weight:600}
+.rk{width:100%;border-collapse:collapse;font-size:14px}.rk td,.rk th{padding:5px 4px;border-bottom:1px solid #2b5585;text-align:center}.rk td:nth-child(2),.rk th:nth-child(2){text-align:left}
+.rk tr.me{color:#ffd166}
+#btake{margin-top:8px}
 #logl{font-size:13px;color:#bcd6ea;max-height:30vh;overflow:auto;border-top:1px solid #2b5585;margin-top:12px;padding-top:8px}
 </style>
 <div class="ov" id="ovStart">
@@ -177,11 +187,18 @@ body.anim #acts{opacity:.5}
     <h2>TRIMARAN</h2>
     <p class="sub">La régate des atolls · un jeu de Frédéric Reynaud</p>
     <p>Construisez l’archipel, fermez des atolls d’une seule couleur, capturez les vents… sans trahir votre pavillon secret.</p>
+    <h3 class="h3">Contre l’ordinateur</h3>
     <p><b>Combien d’adversaires ?</b> <small>(Solo : partie en solitaire)</small></p>
     <div class="row" id="nopp">
       <button class="ch" data-n="0">Solo</button><button class="ch" data-n="1">1</button><button class="ch on" data-n="2">2</button><button class="ch" data-n="3">3</button><button class="ch" data-n="4">4</button><button class="ch" data-n="5">5</button>
     </div>
     <div class="row"><button class="bt main" id="bstart" style="flex:1">Larguer les amarres</button></div>
+    <h3 class="h3">En ligne entre amis</h3>
+    <label class="lbl">Votre nom de skipper<input id="inom" maxlength="20" autocomplete="nickname" placeholder="Ex. : Fred"></label>
+    <div class="row"><button class="bt main" id="bcreate" style="flex:1">Créer une partie</button></div>
+    <div class="row"><input id="icode" maxlength="4" placeholder="CODE" autocomplete="off" style="flex:1;text-transform:uppercase;letter-spacing:4px;text-align:center"><button class="bt" id="bjoin" style="flex:1">Rejoindre</button></div>
+    <p class="err" id="onerr"></p>
+    <div class="row"><button class="bt" id="bstats" style="flex:1">📊 Statistiques et classement</button></div>
     <details><summary>Règles en bref</summary>
       <ul>
         <li><b>Votre tour</b> : posez une carte côte à côte avec l’archipel, donnez une carte au joueur de droite, repiochez jusqu’à 3.</li>
@@ -195,6 +212,29 @@ body.anim #acts{opacity:.5}
     </details>
   </div>
 </div>
+<div class="ov" id="ovLobby" hidden>
+  <div class="sheet">
+    <h2>Partie en ligne</h2>
+    <p>Code à donner à vos amis :</p>
+    <p class="code" id="lcode">----</p>
+    <div class="row"><button class="bt" id="bcopy" style="flex:1">Copier le lien d’invitation</button></div>
+    <p class="sub" id="llink"></p>
+    <p><b>Équipage</b> <small id="lcount"></small></p>
+    <ol id="lplayers"></ol>
+    <p id="lwait" class="sub"></p>
+    <div class="row"><button class="bt" id="bleave" style="flex:1">Quitter</button><button class="bt main" id="blaunch" style="flex:1" hidden>Lancer la partie</button></div>
+  </div>
+</div>
+<div class="ov" id="ovStats" hidden>
+  <div class="sheet">
+    <h2>Statistiques</h2>
+    <div id="smine"><p class="sub">Chargement…</p></div>
+    <h3 class="h3">Classement des parties en ligne</h3>
+    <div id="srank"></div>
+    <p class="sub" id="sgoogle"></p>
+    <div class="row"><button class="bt" id="bgoogle" style="flex:1">Garder mes statistiques avec Google</button><button class="bt main" id="bsclose" style="flex:1">Fermer</button></div>
+  </div>
+</div>
 <div class="ov" id="ovMenu" hidden>
   <div class="sheet">
     <h2>Menu</h2>
@@ -202,6 +242,7 @@ body.anim #acts{opacity:.5}
     <div class="row"><button class="bt" id="bresume" style="flex:1">Reprendre</button><button class="bt main" id="bnew" style="flex:1">Nouvelle partie</button></div>
     <div class="row"><button class="bt" id="bsfx" style="flex:1">🔊 Sons</button><button class="bt" id="bmus" style="flex:1">🎵 Musique</button></div>
     <div class="row"><button class="bt" id="bauto" style="flex:1">🤖 Jeu auto</button><button class="bt" id="bquit" style="flex:1">🏳 Abandonner</button></div>
+    <div class="row"><button class="bt" id="bstats2" style="flex:1">📊 Statistiques et classement</button></div>
     <div id="logl"></div>
   </div>
 </div>
@@ -341,7 +382,7 @@ $("bunpass").onclick = ()=>{
   G.vpass = false; G.phase = "play"; ui = {sel:null, cell:null, rots:[], ri:0};
   setMsg("À vous : choisissez une carte, puis un emplacement valide."); render();
 };
-const V = (pl, il, vous) => pl.human ? "Vous "+vous : pl.name+" "+il;
+const V = (pl, il, vous) => (pl.human && !NET.on) ? "Vous "+vous : pl.name+" "+il;
 function log(s){ G.log.unshift(s); G.log = G.log.slice(0,60); setMsg(s); }
 function right(p){ return (p-1+G.n)%G.n; }
 function startTurn(){
@@ -349,6 +390,10 @@ function startTurn(){
   const p = G.turn, pl = G.players[p];
   ui = {sel:null, cell:null, rots:[], ri:0, busy:false};
   G.vpass = false;
+  if (NET.on){
+    if (!pl.human && !NET.takeover){ G.phase = "remote"; render(); setMsg(pl.name+" joue…"); netArmTakeover(); return; }
+    NET.rec = true; NET.fxq = [];
+  }
   const mv = allMoves(p);
   fit(true);
   if (!mv.length){ G.phase = "blocked"; render();
@@ -535,6 +580,7 @@ function scene(n, mode){
 }
 /* ---- animations des cartes spéciales ---- */
 function fx(kind, w){
+  if (NET.on && NET.rec) NET.fxq.push([kind, w===undefined?null:w]);
   if (window.__SPEED && window.__SPEED < 0.2) return;
   if (animLeft() > 0 || FXQ.length){ FXQ.push([kind, w]); return; }
   startFx(kind, w);
@@ -597,7 +643,7 @@ function place(p, m){
          log(V(pl,"hisse","hissez")+" ses couleurs : pavillon "+NOM[pl.flags[m.i]]+" !"); toast((pl.human?"Vous hissez":"⚑ "+pl.name+" hisse")+" le pavillon "+NOM[pl.flags[m.i]]); fx("flag", {col:pl.flags[m.i], name:pl.name, human:pl.human}); }
   G.board[m.key] = {card, r:m.r};
   G.last = m.key;
-  if (card.t==="v" && !card.flag) sfx("pose");
+  if (card.t==="v" && !card.flag){ sfx("pose"); if (NET.on && NET.rec) NET.fxq.push(["pose", null]); }
   G.passes = 0;
   if (card.t==="R"){ const [t,a,b]=P(m.key); verts(t,a,b).forEach(v=>G.rocks[VK(v)]=1); log(V(pl,"pose","posez")+" le Récif."); fx("recif"); }
   else if (card.t==="B"){ log(V(pl,"pose","posez")+" une Brume."); fx("brume"); }
@@ -661,12 +707,15 @@ function advance(){
   }
   render();
   const tk = ++G.tick;
+  if (NET.on) netPush();
   later(()=>{ if (G.tick === tk) startTurn(); }, 350);
 }
 function end(why){
   G.over = true; G.why = why; G.phase = "over";
   G.players.forEach(p=>p.revealed = true);
-  render(); whenIdle(showEnd);
+  render();
+  if (NET.on && (NET.rec || NET.takeover)) netPush();
+  whenIdle(showEnd);
 }
 function scores(){
   return G.players.map(p=>{ const w = p.winds.reduce((s,x)=>s+x,0);
@@ -795,7 +844,7 @@ function renderPlayers(){
   $("players").innerHTML = G.players.map((p,i)=>{
     const fl = (p.human || p.revealed) ? p.flags.map(f=>`<span class="fl" style="background:${COL[f]}" title="${NOM[f]}"></span>`).join("") : `<span class="fl">?</span>`;
     const cn = (p.human || p.revealed) ? ` <span class="cn${p.human?" me":""}">${p.flags.map(f=>NOM[f]).join(" · ")}</span>` : "";
-    return `<div class="pl ${i===G.turn&&!G.over?"on":""}"><div class="nm">${fl}${p.name}${cn}</div>
+    return `<div class="pl ${i===G.turn&&!G.over?"on":""}"><div class="nm">${fl}${p.human?"Vous":p.name}${p.left?" (parti)":""}${cn}</div>
       <div class="ws">${p.hand.length} carte${p.hand.length>1?"s":""}</div><div class="ws">Vents : <b>${sc[i].w}</b></div></div>`;
   }).join("");
 }
@@ -848,8 +897,233 @@ function showEnd(){
     <td>${sc[i].a} × 7</td><td>${sc[i].t}</td></tr>`).join("");
   $("ovEnd").hidden = false; $("bscore").hidden = false;
   if (won) fx("win"); else sfx("lose");
+  recordStats(won, sc[0].t);
 }
 
+
+
+/* ================== en ligne : Firebase, parties entre amis, statistiques ================== */
+const NET = {on:false, rec:false, takeover:false, fxq:[], code:null, seat:0, v:0, unsub:null, room:null, lastSeen:0, timer:null};
+const FB = {cfg:{apiKey:"AIzaSyCKFxTzqNXMOGSvOR-H8ovoTljJOpmfe9c", authDomain:"trimaran-regate-des-atolls.firebaseapp.com",
+  projectId:"trimaran-regate-des-atolls", storageBucket:"trimaran-regate-des-atolls.firebasestorage.app",
+  messagingSenderId:"677781001120", appId:"1:677781001120:web:bb85ecfdbeeaafa7608ac5"}, p:null};
+function fb(){
+  if (FB.p) return FB.p;
+  FB.p = (async ()=>{
+    const u = n => "https://www.gstatic.com/firebasejs/11.10.0/firebase-"+n+".js";
+    const [a, f, au] = await Promise.all([import(u("app")), import(u("firestore")), import(u("auth"))]);
+    FB.f = f; FB.au = au; FB.app = a.initializeApp(FB.cfg); FB.db = f.getFirestore(FB.app); FB.auth = au.getAuth(FB.app);
+    if (/[?&]t=1/.test(location.search)) await au.setPersistence(FB.auth, au.inMemoryPersistence);
+    await new Promise(r=>{ const off = au.onAuthStateChanged(FB.auth, ()=>{ off(); r(); }); });
+    if (!FB.auth.currentUser) await au.signInAnonymously(FB.auth);
+    return FB;
+  })();
+  FB.p.catch(()=>{ FB.p = null; });
+  return FB.p;
+}
+const myName = () => { const v = ($("inom").value||"").trim().slice(0,20); return v || "Skipper"; };
+try { const n = localStorage.getItem("trimaran-nom"); if (n) $("inom").value = n; } catch(e){}
+$("inom").addEventListener("change", ()=>{ try { localStorage.setItem("trimaran-nom", myName()); } catch(e){} });
+const onErr = t => { $("onerr").textContent = t; };
+const esc = t => String(t).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const rot = (a, k) => a.slice(k).concat(a.slice(0, k));
+function rotIn(S, seat){
+  const s = JSON.parse(S); const n = s.n;
+  s.players = rot(s.players, seat); s.turn = (s.turn - seat + n) % n;
+  s.players.forEach((p,i)=>{ p.human = i===0; }); return s;
+}
+function rotOut(Gl, seat){
+  const s = JSON.parse(JSON.stringify(Gl)); const n = s.n;
+  s.players = rot(s.players, (n - seat) % n); s.turn = (s.turn + seat) % n;
+  s.players.forEach(p=>{ p.human = false; }); return JSON.stringify(s);
+}
+function newCode(){ const A = "ABCDEFGHJKMNPQRSTUVWXYZ"; let c = ""; for (let i=0;i<4;i++) c += A[Math.floor(Math.random()*A.length)]; return c; }
+
+$("bcreate").onclick = async ()=>{
+  onErr(""); $("bcreate").disabled = true;
+  try {
+    const {db, f, auth} = await fb(); const uid = auth.currentUser.uid;
+    let code;
+    for (let k=0;k<6;k++){
+      code = newCode(); const ref = f.doc(db, "rooms", code);
+      const ok = await f.runTransaction(db, async t=>{ const d = await t.get(ref); if (d.exists()) return false;
+        t.set(ref, {code, host:uid, status:"lobby", players:[{uid, name:myName()}], s:"", v:0, fx:[], updatedAt:f.serverTimestamp()}); return true; });
+      if (ok) break; code = null;
+    }
+    if (!code) throw new Error("code");
+    saveProfileName(); openLobby(code);
+  } catch(e){ onErr("Impossible de créer la partie : vérifiez votre connexion."); }
+  $("bcreate").disabled = false;
+};
+$("bjoin").onclick = async ()=>{
+  onErr(""); const code = ($("icode").value||"").trim().toUpperCase();
+  if (!/^[A-Z]{4}$/.test(code)) return onErr("Le code fait 4 lettres.");
+  $("bjoin").disabled = true;
+  try {
+    const {db, f, auth} = await fb(); const uid = auth.currentUser.uid, ref = f.doc(db, "rooms", code);
+    const res = await f.runTransaction(db, async t=>{
+      const d = await t.get(ref); if (!d.exists()) return "absent";
+      const r = d.data();
+      if (r.players.some(x=>x.uid===uid)) return "ok";
+      if (r.status !== "lobby") return "commencee";
+      if (r.players.length >= 6) return "pleine";
+      t.update(ref, {players: r.players.concat([{uid, name:myName()}]), updatedAt:f.serverTimestamp()}); return "ok";
+    });
+    if (res === "ok"){ saveProfileName(); openLobby(code); }
+    else onErr({absent:"Aucune partie avec ce code.", commencee:"Cette partie a déjà commencé.", pleine:"Cette partie est complète (6 joueurs)."}[res]);
+  } catch(e){ onErr("Impossible de rejoindre : vérifiez votre connexion."); }
+  $("bjoin").disabled = false;
+};
+function openLobby(code){
+  NET.code = code; $("ovStart").hidden = true; $("ovLobby").hidden = false; $("lcode").textContent = code;
+  const link = location.href.split(/[?#]/)[0] + "?partie=" + code;
+  $("llink").textContent = link;
+  if (NET.unsub) NET.unsub();
+  NET.unsub = FB.f.onSnapshot(FB.f.doc(FB.db, "rooms", code), d=>{ if (d.exists()) onRoom(d.data()); }, ()=>{ onErr("Connexion perdue avec la partie."); });
+}
+$("bcopy").onclick = async ()=>{ try { await navigator.clipboard.writeText($("llink").textContent); toast("Lien copié"); } catch(e){ toast("Copiez le lien affiché sous le bouton"); } };
+$("bleave").onclick = async ()=>{
+  const code = NET.code; netOff();
+  try { const {db, f, auth} = await fb(); const uid = auth.currentUser.uid, ref = f.doc(db, "rooms", code);
+    await f.runTransaction(db, async t=>{ const d = await t.get(ref); if (!d.exists()) return; const r = d.data();
+      if (r.status==="lobby") t.update(ref, {players: r.players.filter(x=>x.uid!==uid), updatedAt:f.serverTimestamp()}); });
+  } catch(e){}
+  $("ovLobby").hidden = true; $("ovStart").hidden = false;
+};
+$("blaunch").onclick = async ()=>{
+  const r = NET.room; if (!r || r.players.length < 2) return;
+  $("blaunch").disabled = true;
+  try {
+    newGame(r.players.length - 1);
+    G.players.forEach((p,i)=>{ p.name = r.players[i].name; p.human = false; p.uid = r.players[i].uid; });
+    G.log = []; log("Le Phare est posé. "+G.players[G.turn].name+" commence.");
+    const s = JSON.stringify(G); G = null;
+    const {db, f} = await fb();
+    await f.updateDoc(f.doc(db, "rooms", NET.code), {status:"playing", s, v:1, fx:[], updatedAt:f.serverTimestamp()});
+  } catch(e){ toast("Impossible de lancer la partie"); }
+  $("blaunch").disabled = false;
+};
+function onRoom(r){
+  NET.room = r; NET.lastSeen = Date.now();
+  const uid = FB.auth.currentUser.uid, me = r.players.findIndex(x=>x.uid===uid);
+  if (r.status === "lobby"){
+    $("lplayers").innerHTML = r.players.map((x,i)=>"<li>"+esc(x.name)+(x.uid===uid?" (vous)":"")+(i===0?" · capitaine":"")+"</li>").join("");
+    $("lcount").textContent = r.players.length+" / 6";
+    const host = r.host === uid;
+    $("blaunch").hidden = !host; $("blaunch").textContent = "Lancer la partie ("+r.players.length+" joueurs)";
+    $("blaunch").disabled = r.players.length < 2;
+    $("lwait").textContent = host ? (r.players.length<2 ? "Attendez qu’au moins un ami rejoigne la partie." : "Tout le monde est là ? Lancez la partie.") : "Le capitaine va lancer la partie…";
+    return;
+  }
+  if (me < 0){ netOff(); $("ovLobby").hidden = true; $("ovStart").hidden = false; onErr("Cette partie a commencé sans vous."); return; }
+  if (NET.on && r.v <= NET.v) return;
+  const first = !NET.on || !G;
+  NET.on = true; NET.seat = me; NET.v = r.v; NET.rec = false; NET.takeover = false;
+  G = rotIn(r.s, me); gid++;
+  $("ovLobby").hidden = true; $("ovStart").hidden = true; $("ovMenu").hidden = true;
+  if (first){ actx(); musicStart(); FXQ.length = 0; ANIM_END = 0; view.s = 0.012; render(); fit();
+    toast("Votre pavillon secret : "+G.players[0].flags.map(f=>NOM[f]).join(" et ")); }
+  else (r.fx||[]).forEach(({k,w})=>{ if (k==="pose") sfx("pose"); else fx(k, k==="flag" && w ? Object.assign({}, w, {human:false}) : w); });
+  render();
+  if (G.over){ whenIdle(showEnd); return; }
+  later(startTurn, first ? 900 : 300);
+}
+async function netPush(){
+  const fxs = NET.fxq.slice(0, 20).map(([k,w])=>({k, w})); NET.rec = false; NET.takeover = false; NET.fxq = [];
+  const s = rotOut(G, NET.seat), v = NET.v, code = NET.code, over = !!G.over;
+  NET.v = v + 1;
+  try {
+    const {db, f} = await fb(); const ref = f.doc(db, "rooms", code);
+    await f.runTransaction(db, async t=>{ const d = await t.get(ref); if (d.data().v !== v) throw new Error("conflit");
+      t.update(ref, {s, v:v+1, fx:fxs, status: over ? "over" : "playing", updatedAt:f.serverTimestamp()}); });
+  } catch(e){
+    if (NET.code !== code) return;
+    toast("Coup non transmis : la partie se resynchronise"); NET.v = 0;
+    try { const {db, f} = await fb(); const d = await f.getDoc(f.doc(db, "rooms", code)); if (d.exists()) onRoom(d.data()); } catch(e2){}
+  }
+}
+function netArmTakeover(){
+  clearTimeout(NET.timer); $("btake").hidden = true;
+  const pl = G.players[G.turn];
+  if (pl.left){
+    const alive = G.players.map((x,i)=>({x,i})).filter(o=>!o.x.left);
+    if (alive.length && alive[0].i === 0) NET.timer = setTimeout(()=>netTakeover(), 1500);
+    return;
+  }
+  NET.timer = setTimeout(()=>{ if (!G || G.over || G.phase!=="remote") return;
+    $("btake").textContent = "Faire jouer "+G.players[G.turn].name+" automatiquement"; $("btake").hidden = false; }, 90000);
+}
+function netTakeover(){
+  if (!NET.on || !G || G.over || G.phase!=="remote") return;
+  $("btake").hidden = true; NET.takeover = true; NET.rec = true; NET.fxq = [];
+  const p = G.turn, mv = allMoves(p);
+  log(G.players[p].name+" ne répond pas : son tour est joué automatiquement.");
+  if (!mv.length){ G.phase = "busy"; later(()=>blockedGive(p, botGiveIndex(p)), 500); }
+  else { G.phase = "play"; later(()=>botPlay(p), 600); }
+}
+$("btake").onclick = netTakeover;
+async function netQuit(){
+  G.players[0].left = true; log(G.players[0].name+" quitte la régate.");
+  NET.rec = true;
+  if (G.turn === 0 && !G.over){ advance(); } else { await netPushQuiet(); }
+  netOff(); $("ovMenu").hidden = true; $("ovStart").hidden = false;
+}
+async function netPushQuiet(){ await netPush(); }
+function netOff(){
+  if (NET.on) gid++;
+  if (NET.unsub){ NET.unsub(); NET.unsub = null; }
+  clearTimeout(NET.timer); $("btake").hidden = true;
+  Object.assign(NET, {on:false, rec:false, takeover:false, fxq:[], code:null, seat:0, v:0, room:null});
+}
+/* ---------- statistiques et classement ---------- */
+async function saveProfileName(){
+  try { const {db, f, auth} = await fb();
+    await f.setDoc(f.doc(db, "players", auth.currentUser.uid), {name: myName(), updated: f.serverTimestamp()}, {merge:true}); } catch(e){}
+}
+async function recordStats(won, score){
+  if (G.abandon && !NET.on) return;
+  try {
+    const {db, f, auth} = await fb(), inc = f.increment, d = {name: myName(), updated: f.serverTimestamp()};
+    if (NET.on){ d.online_games = inc(1); d["n"+G.n] = inc(1); if (won) d.online_wins = inc(1); }
+    else if (G.n === 1){ d.solo_games = inc(1); if (score >= 75) d.solo_75 = inc(1); }
+    else { d.bots_games = inc(1); if (won) d.bots_wins = inc(1); }
+    await f.setDoc(f.doc(db, "players", auth.currentUser.uid), d, {merge:true});
+    if (G.n === 1){ const ref = f.doc(db, "players", auth.currentUser.uid); const cur = (await f.getDoc(ref)).data()||{};
+      if (!(cur.solo_best >= score)) await f.setDoc(ref, {solo_best: score}, {merge:true}); }
+  } catch(e){}
+}
+async function openStats(){
+  $("ovStats").hidden = false; $("smine").innerHTML = '<p class="sub">Chargement…</p>'; $("srank").innerHTML = "";
+  try {
+    const {db, f, auth} = await fb(), uid = auth.currentUser.uid;
+    const me = (await f.getDoc(f.doc(db, "players", uid))).data() || {};
+    const N = k => me[k] || 0;
+    const byN = [2,3,4,5,6].map(n=>N("n"+n) ? n+" joueurs : "+N("n"+n) : "").filter(Boolean).join(" · ");
+    $("smine").innerHTML = `<table class="rk"><tr><th>Mode</th><th></th><th>Parties</th><th>Victoires</th></tr>
+      <tr><td>En ligne</td><td></td><td>${N("online_games")}</td><td>${N("online_wins")}</td></tr>
+      <tr><td>Contre l’ordinateur</td><td></td><td>${N("bots_games")}</td><td>${N("bots_wins")}</td></tr>
+      <tr><td>Solitaire</td><td></td><td>${N("solo_games")}</td><td>${N("solo_75")} fois 75+</td></tr></table>
+      <p class="sub">${byN ? "En ligne, par nombre de joueurs : "+esc(byN) : "Pas encore de partie en ligne."}${me.solo_best ? " · Record en solitaire : "+me.solo_best+" milles" : ""}</p>`;
+    const q = f.query(f.collection(db, "players"), f.orderBy("online_wins", "desc"), f.limit(20));
+    const rows = (await f.getDocs(q)).docs.map((d,i)=>{ const x = d.data();
+      return `<tr class="${d.id===uid?"me":""}"><td>${i+1}</td><td>${esc(x.name||"Skipper")}</td><td>${x.online_games||0}</td><td>${x.online_wins||0}</td></tr>`; });
+    $("srank").innerHTML = rows.length ? `<table class="rk"><tr><th>#</th><th>Skipper</th><th>Parties</th><th>Victoires</th></tr>${rows.join("")}</table>` : '<p class="sub">Personne au classement pour l’instant : gagnez une partie en ligne !</p>';
+    const google = auth.currentUser.providerData.some(p=>p.providerId==="google.com");
+    $("bgoogle").hidden = google;
+    $("sgoogle").textContent = google ? "Vos statistiques sont liées à votre compte Google." : "Sans compte, vos statistiques restent sur cet appareil.";
+  } catch(e){ $("smine").innerHTML = '<p class="err">Statistiques indisponibles : vérifiez votre connexion.</p>'; }
+}
+$("bstats").onclick = openStats;
+$("bstats2").onclick = ()=>{ $("ovMenu").hidden = true; openStats(); };
+$("bsclose").onclick = ()=>{ $("ovStats").hidden = true; };
+$("bgoogle").onclick = async ()=>{
+  try { const {auth, au} = await fb(); const prov = new au.GoogleAuthProvider();
+    try { await au.linkWithPopup(auth.currentUser, prov); }
+    catch(e){ if (e.code === "auth/credential-already-in-use"){ const c = au.GoogleAuthProvider.credentialFromError(e); await au.signInWithCredential(auth, c); } else throw e; }
+    toast("Compte Google relié"); openStats();
+  } catch(e){ toast("Connexion Google impossible ici"); }
+};
+{ const m = location.search.match(/[?&]partie=([A-Za-z]{4})/); if (m){ $("icode").value = m[1].toUpperCase(); } }
 
 /* ================== jeu automatique si inactif, abandon ================== */
 const AUTO = {delay:40, key:"", since:0, warned:false};
@@ -885,6 +1159,7 @@ $("bquit").onclick = ()=>{
     setTimeout(()=>{ $("bquit").textContent = "🏳 Abandonner"; $("bquit").classList.remove("main"); }, 3000); return; }
   quitArm = 0; $("bquit").textContent = "🏳 Abandonner"; $("bquit").classList.remove("main");
   $("ovMenu").hidden = true; G.abandon = true; FXQ.length = 0;
+  if (NET.on){ netQuit(); return; }
   log("Vous abandonnez la régate."); end("Vous avez abandonné la partie.");
 };
 
@@ -952,8 +1227,8 @@ $("bmus").onclick = ()=>{ SND.mus = !SND.mus; saveSnd(); sndLabels(); if (SND.mu
 sndLabels();
 document.addEventListener("pointerdown", ()=>{ if (G && !G.over) { actx(); musicStart(); } }, {once:true});
 $("bresume").onclick = ()=>{ $("ovMenu").hidden = true; };
-$("bnew").onclick = ()=>{ $("bscore").hidden = true; $("ovMenu").hidden = true; $("ovEnd").hidden = true; $("ovStart").hidden = false; };
-$("bagain").onclick = ()=>{ $("bscore").hidden = true; $("ovEnd").hidden = true; $("ovStart").hidden = false; };
+$("bnew").onclick = ()=>{ netOff(); $("bscore").hidden = true; $("ovMenu").hidden = true; $("ovEnd").hidden = true; $("ovStart").hidden = false; };
+$("bagain").onclick = ()=>{ netOff(); $("bscore").hidden = true; $("ovEnd").hidden = true; $("ovStart").hidden = false; };
 $("bview").onclick = ()=>{ $("ovEnd").hidden = true; fit(); };
 $("bscore").onclick = ()=>{ if (G && G.over) $("ovEnd").hidden = false; };
 let nOpp = 2;
@@ -970,7 +1245,7 @@ $("bstart").onclick = ()=>{ actx(); musicStart(); FXQ.length = 0; ANIM_END = 0; 
 function boot(d){
   if (d && d.G && !d.G.over){ G = d.G; gid++; $("ovStart").hidden = true; render(); fit(); later(startTurn, 400); }
 }
-window.claude?.hot?.snapshot?.(()=> G ? {G} : {});
+window.claude?.hot?.snapshot?.(()=> (G && !NET.on) ? {G} : {});
 window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
 }
 </script>
