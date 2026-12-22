@@ -990,7 +990,7 @@ async function loadPublic(){
     const q = f.query(f.collection(db, "rooms"), f.where("public", "==", true), f.where("status", "==", "lobby"), f.limit(20));
     const now = Date.now();
     const rooms = (await f.getDocs(q)).docs.map(d=>d.data())
-      .filter(r=>r.players.length < 6 && r.updatedAt && now - r.updatedAt.toMillis() < 20*60000)
+      .filter(r=>r.players.length > 0 && r.players.length < 6 && r.updatedAt && now - r.updatedAt.toMillis() < 20*60000)
       .sort((a,b)=>b.updatedAt.toMillis()-a.updatedAt.toMillis());
     $("publist").innerHTML = rooms.length ? rooms.map(r=>`<div class="pub"><span>Partie de <b>${esc(r.hostName||r.players[0].name)}</b> · ${r.players.length}/6 joueurs</span><button class="bt main" data-code="${esc(r.code)}">Rejoindre</button></div>`).join("")
       : '<p class="sub">Aucune partie publique en attente. Créez-en une : d’autres skippers pourront vous rejoindre.</p>';
@@ -1010,7 +1010,7 @@ $("bleave").onclick = async ()=>{
   const code = NET.code; netOff();
   try { const {db, f, auth} = await fb(); const uid = auth.currentUser.uid, ref = f.doc(db, "rooms", code);
     await f.runTransaction(db, async t=>{ const d = await t.get(ref); if (!d.exists()) return; const r = d.data();
-      if (r.status==="lobby") t.update(ref, {players: r.players.filter(x=>x.uid!==uid), updatedAt:f.serverTimestamp()}); });
+      if (r.status==="lobby") t.update(ref, r.host===uid ? {status:"closed", updatedAt:f.serverTimestamp()} : {players: r.players.filter(x=>x.uid!==uid), updatedAt:f.serverTimestamp()}); });
   } catch(e){}
   $("ovLobby").hidden = true; $("ovStart").hidden = false;
 };
@@ -1030,6 +1030,7 @@ $("blaunch").onclick = async ()=>{
 function onRoom(r){
   NET.room = r; NET.lastSeen = Date.now();
   const uid = FB.auth.currentUser.uid, me = r.players.findIndex(x=>x.uid===uid);
+  if (r.status === "closed"){ netOff(); $("ovLobby").hidden = true; $("ovStart").hidden = false; onErr("Le capitaine a fermé la partie."); return; }
   if (r.status === "lobby"){
     $("lkind").textContent = r.public ? "Partie publique : elle apparaît dans la liste de tous les joueurs. Vous pouvez aussi donner ce code :" : "Partie privée. Code à donner à vos amis :";
     $("lplayers").innerHTML = r.players.map((x,i)=>"<li>"+esc(x.name)+(x.uid===uid?" (vous)":"")+(i===0?" · capitaine":"")+"</li>").join("");
