@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trimaran – La régate des atolls</title>
+<meta name="claude:search" content="Site du jeu de société Trimaran – La régate des atolls, un jeu de cartes triangulaires sur le thème de la mer. On y découvre le jeu, ses règles, une version jouable sur téléphone et une offre de prévente en version cartes ou tuiles en bakélite. Grandes bandes bleu marine, sable et corail, avec des photos de la boîte.">
+<meta name="description" content="Trimaran – La régate des atolls : un jeu de cartes triangulaires pour 2 à 6 marins dès 8 ans. Règles, jeu en ligne et prévente.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="artifact-thumbnail" href="img/table-standard.jpg">
+<style>
+:root{color-scheme:light dark;--navy:#0b2545;--sea:#13406e;--sand:light-dark(#f6efe2,#14263f);--paper:light-dark(#ffffff,#0f1d31);--ink:light-dark(#10213a,#eef3f8);--soft:light-dark(#4b5a70,#b8c6d8);--coral:#ff6b3d;--line:light-dark(#e3d8c4,#27405f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 Poppins,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Anton,Impact,sans-serif;font-weight:400;line-height:1.05;margin:0 0 .4em;letter-spacing:.5px}
+h2{font-size:clamp(32px,5vw,48px)}h3{font-size:24px}
+a{color:inherit}img{max-width:100%;height:auto;display:block}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;border-radius:999px;font-weight:700;text-decoration:none;border:2px solid transparent;cursor:pointer;font:700 16px Poppins,sans-serif}
+.btn.main{background:var(--coral);color:#fff}.btn.ghost{border-color:currentColor;background:transparent;color:inherit}
+.btn:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+header{position:sticky;top:0;z-index:5;background:var(--navy);color:#fff}
+header .wrap{display:flex;align-items:center;gap:16px;min-height:64px;flex-wrap:wrap}
+.logo{font:26px Anton,sans-serif;text-decoration:none;letter-spacing:1px;margin-right:auto}
+.logo span{color:#8fd3ff;font:600 13px Poppins,sans-serif;letter-spacing:0;margin-left:8px}
+nav{display:flex;gap:4px;overflow-x:auto}
+nav a{padding:10px 12px;text-decoration:none;font-weight:600;font-size:15px;border-radius:8px;white-space:nowrap}
+nav a:hover{background:#ffffff1a}
+@media(max-width:640px){.logo span{display:none}nav a{padding:8px 8px;font-size:14px}}
+</style>
+<header><div class="wrap">
+  <a class="logo" href="#accueil">TRIMARAN<span>La régate des atolls</span></a>
+  <nav><a href="#jeu">Le jeu</a><a href="#regles">Règles</a><a href="#jouer">Jouer</a><a href="#prevente">Prévente</a><a href="#contact">Contact</a></nav>
+</div></header>
+
+<style>
+.hero{background:var(--navy);color:#fff;position:relative;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:32px;align-items:center;padding-top:48px;padding-bottom:64px}
+.hero h1{font-size:clamp(44px,7vw,84px);margin-bottom:.15em}
+.hero .sub{font:600 clamp(18px,2.4vw,24px) Poppins,sans-serif;color:#8fd3ff;margin:0 0 18px}
+.hero p{font-size:17px;max-width:34em;color:#dbe7f3}
+.hero .cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
+.hero figure{margin:0;background:#fff;border-radius:24px;padding:12px;box-shadow:0 20px 60px #0008}
+.hero figure img{border-radius:16px}
+.hero .facts{display:flex;gap:28px;flex-wrap:wrap;margin-top:28px}
+.hero .facts b{display:block;font:34px Anton,sans-serif;color:#fff}
+.hero .facts span{font-size:14px;color:#9fb6cf}
+.waves{position:absolute;left:0;right:0;bottom:-1px;height:40px;background:var(--paper);clip-path:polygon(0 60%,8% 40%,16% 60%,25% 40%,33% 60%,41% 40%,50% 60%,58% 40%,66% 60%,75% 40%,83% 60%,91% 40%,100% 60%,100% 100%,0 100%)}
+@media(max-width:820px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="hero" id="accueil">
+  <div class="wrap">
+    <div>
+      <h1>Trimaran</h1>
+      <p class="sub">La régate des atolls</p>
+      <p>Posez vos cartes triangulaires, construisez l’archipel et fermez des atolls d’une seule couleur pour capturer les vents… sans dévoiler le pavillon secret que vous défendez.</p>
+      <div class="cta"><a class="btn main" href="#jouer">Jouer en ligne</a><a class="btn ghost" href="#prevente">Réserver mon exemplaire</a></div>
+      <div class="facts"><div><b>2 à 6</b><span>joueurs, ou en solitaire</span></div><div><b>8 ans +</b><span>en famille</span></div><div><b>30 min</b><span>par partie</span></div></div>
+    </div>
+    <figure><img src="img/table-standard.jpg" alt="Une partie de Trimaran sur une table en bois : un atoll de cartes triangulaires colorées, la boîte bleue au voilier et une carte Vent 7" width="1600" height="1000"></figure>
+  </div>
+  <div class="waves"></div>
+</section>
+
+<style>
+.band{padding:72px 0}
+.lead{font-size:18px;color:var(--soft);max-width:42em;margin:0 0 36px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.step{background:var(--sand);border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:12px}
+.step img{width:150px;align-self:center;filter:drop-shadow(0 6px 10px #0003)}
+.step .n{font:40px Anton,sans-serif;color:var(--coral);line-height:1}
+.step p{margin:0;color:var(--soft)}
+@media(max-width:820px){.steps{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="jeu">
+  <div class="wrap">
+    <h2>Une régate sur un archipel qui se construit</h2>
+    <p class="lead">Chaque carte porte trois couleurs à ses pointes. Les joueurs les posent côte à côte pour bâtir la mer, tour après tour. Là où six pointes de même couleur se rejoignent, un atoll se forme et son skipper capture un vent.</p>
+    <div class="steps">
+      <div class="step"><span class="n">1</span><img src="img/voilier-cry.png" alt="Carte voilier aux pointes lagon, corail et soleil"><h3>Mouillez une carte</h3><p>Posez-la contre l’archipel : il suffit qu’un côté soit assorti à sa voisine. Puis donnez une carte au joueur de droite et repiochez.</p></div>
+      <div class="step"><span class="n">2</span><img src="img/vent-7.png" alt="Carte Vent 7, grand frais"><h3>Fermez des atolls</h3><p>Six pointes de même couleur autour d’un point : l’atoll est fermé et vous capturez un vent, qui vaut sa force en milles, de 0 à 12.</p></div>
+      <div class="step"><span class="n">3</span><img src="img/voilier-rrr.png" alt="Carte pavillon corail"><h3>Défendez votre pavillon</h3><p>Votre couleur reste secrète. Chaque atoll de cette couleur vous rapporte 7 milles en fin de partie. Hissez vos couleurs au bon moment !</p></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.rules{background:var(--sand)}
+.rules .wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:40px;align-items:start}
+.rules ul{padding-left:1.1em;margin:0 0 24px}.rules li{margin-bottom:10px}
+.docs{display:grid;gap:12px}
+.doc{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:16px 20px;text-decoration:none}
+.doc b{display:block}.doc small{color:var(--soft)}
+.doc .go{color:var(--coral);font-weight:700;white-space:nowrap}
+.specials{display:flex;gap:16px;margin-top:8px}.specials img{width:110px}
+@media(max-width:820px){.rules .wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band rules" id="regles">
+  <div class="wrap">
+    <div>
+      <h2>Les règles en bref</h2>
+      <ul>
+        <li><b>Le matériel</b> : 96 cartes, dont 76 voiliers, 7 Dangers (3 Brume, 3 Grain, 1 Récif) et 13 Vents de force 0 à 12.</li>
+        <li><b>Votre tour</b> : posez une carte (un côté assorti suffit), donnez une carte à votre voisin de droite, repiochez jusqu’à 3.</li>
+        <li><b>Les Dangers</b> : la Brume est un joker, le Grain fait passer toutes les mains à gauche, le Récif empêche tout atoll à ses pointes.</li>
+        <li><b>Bloqué ?</b> Donnez une carte, glissez les autres sous la pioche et reprenez-en 3.</li>
+        <li><b>Fin de la régate</b> : au 9e vent capturé. On additionne les vents et 7 milles par atoll de son pavillon.</li>
+      </ul>
+      <div class="specials"><img src="img/danger-brume.png" alt="Carte Brume"><img src="img/voilier-gop.png" alt="Carte voilier aux pointes vert, orange et violet"></div>
+    </div>
+    <div class="docs">
+      <a class="doc" href="docs/trimaran-regles.pdf"><span><b>Livret de règles</b><small>PDF, 4 pages A4</small></span><span class="go">Télécharger</span></a>
+      <a class="doc" href="docs/trimaran-depliant.pdf"><span><b>Dépliant illustré</b><small>PDF, les règles pas à pas</small></span><span class="go">Télécharger</span></a>
+      <a class="doc" href="docs/trimaran-feuille-de-score.pdf"><span><b>Feuille de score</b><small>PDF à imprimer</small></span><span class="go">Télécharger</span></a>
+    </div>
+  </div>
+</section>
+
+<style>
+.play{background:var(--navy);color:#fff}
+.play .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.7fr);gap:40px;align-items:center}
+.play p{color:#dbe7f3;font-size:17px}
+.play .phone{justify-self:center;width:min(300px,80%);border-radius:36px;border:10px solid #050f1e;box-shadow:0 24px 60px #0009;overflow:hidden}
+.play ul{padding-left:1.1em;color:#dbe7f3}
+.soon{display:inline-block;background:#ffffff1a;border-radius:999px;padding:4px 12px;font-size:14px;margin-top:8px}
+@media(max-width:820px){.play .wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band play" id="jouer">
+  <div class="wrap">
+    <div>
+      <h2>Jouez tout de suite, sur téléphone</h2>
+      <p>La régate se joue aussi dans le navigateur, sans rien installer : contre 1 à 5 skippers virtuels, ou en solitaire avec 75 milles à atteindre.</p>
+      <ul><li>Animations, sons et musique de marin</li><li>Sur téléphone, tablette ou ordinateur</li><li>Ajoutez-le à l’écran d’accueil pour le retrouver comme une appli</li></ul>
+      <p><a class="btn main" href="jouer/">Lancer une partie</a></p>
+      <span class="soon">Bientôt : parties en ligne entre amis, statistiques et classement</span>
+    </div>
+    <img class="phone" src="img/appli.jpg" alt="Le jeu Trimaran sur un téléphone : l’archipel de cartes triangulaires et la main du joueur" width="540" height="1168">
+  </div>
+</section>
+
+<style>
+.offers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-bottom:40px}
+.offer{border:1px solid var(--line);border-radius:24px;overflow:hidden;display:flex;flex-direction:column;background:var(--paper)}
+.offer img{background:#fff;aspect-ratio:4/3;object-fit:contain;width:100%}
+.offer div{padding:24px;display:flex;flex-direction:column;gap:8px;flex:1}
+.offer .price{font:28px Anton,sans-serif;color:var(--coral)}
+.offer ul{margin:0;padding-left:1.1em;color:var(--soft)}
+.offer.lux{border-color:#c9a45a}
+.form{background:var(--sand);border-radius:24px;padding:28px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.form h3,.form .full{grid-column:1/-1}
+.form label{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:15px}
+.form input,.form select{font:16px Poppins,sans-serif;min-height:48px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--paper);color:var(--ink)}
+.form .check{flex-direction:row;align-items:flex-start;gap:10px;font-weight:400;color:var(--soft)}
+.form .check input{min-height:auto;width:20px;height:20px;margin-top:3px;flex:none}
+.hp{position:absolute;left:-9999px}
+#fmsg{margin:0;font-weight:600}
+@media(max-width:820px){.offers,.form{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="prevente">
+  <div class="wrap">
+    <h2>Prévente : réservez votre exemplaire</h2>
+    <p class="lead">Le jeu prépare sa première édition. Dites-nous quelle version vous tente : nous vous écrirons à l’ouverture de la prévente, avec les prix définitifs. Aucun paiement aujourd’hui, aucun engagement.</p>
+    <div class="offers">
+      <article class="offer"><img src="img/boite-standard.jpg" alt="Version standard : boîte bleue au voilier et cartes triangulaires" width="1400" height="1120"><div><h3>Édition standard</h3><span class="price">Prix à venir</span><ul><li>96 cartes triangulaires aux coins arrondis</li><li>Boîte illustrée, livret de règles</li><li>Fabrication en France visée</li></ul></div></article>
+      <article class="offer lux"><img src="img/boite-luxe.jpg" alt="Version de luxe : coffret marine à dorure et tuiles en bakélite" width="1400" height="1220"><div><h3>Édition bakélite</h3><span class="price">Prix à venir</span><ul><li>96 tuiles épaisses en bakélite</li><li>Coffret toilé marine, titre doré</li><li>Série limitée</li></ul></div></article>
+    </div>
+    <form class="form" id="fpre" novalidate>
+      <h3>Je suis intéressé·e</h3>
+      <label>Prénom<input id="fprenom" name="prenom" autocomplete="given-name" required maxlength="60"></label>
+      <label>E-mail<input id="femail" name="email" type="email" autocomplete="email" required maxlength="120"></label>
+      <label>Version<select id="fversion" name="version"><option value="standard">Édition standard (cartes)</option><option value="bakelite">Édition bakélite (tuiles)</option><option value="les-deux">Les deux me tentent</option></select></label>
+      <label>Nombre d’exemplaires<select id="fqte" name="quantite"><option>1</option><option>2</option><option>3</option><option>4 ou plus</option></select></label>
+      <label class="hp" aria-hidden="true">Ne pas remplir<input id="fsite" name="site" tabindex="-1" autocomplete="off"></label>
+      <label class="check full"><input id="fok" type="checkbox" required> J’accepte que mon prénom et mon e-mail servent uniquement à me prévenir de la prévente de Trimaran. Je peux demander leur suppression à tout moment.</label>
+      <div class="full"><button class="btn main" type="submit" id="fbtn">M’inscrire à la prévente</button></div>
+      <p id="fmsg" class="full" role="status"></p>
+    </form>
+  </div>
+</section>
+
+<style>
+.about{background:var(--sand)}
+.about .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px}
+.about p{color:var(--soft);font-size:17px}
+.contact b{font-size:18px}
+@media(max-width:820px){.about .wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band about" id="contact">
+  <div class="wrap">
+    <div>
+      <h2>Né en Provence</h2>
+      <p>Trimaran est un jeu imaginé par Frédéric Reynaud, à Orgon, dans les Bouches-du-Rhône. Tout a commencé avec des cartes triangulaires imprimées et découpées à la main, puis testées en famille, partie après partie.</p>
+    </div>
+    <div class="contact">
+      <h2>Contact</h2>
+      <p>Une question, une envie de distribuer le jeu ou d’en parler ? Écrivez-nous :</p>
+      <p><b><a href="mailto:frederic.reynaud@gmail.com">frederic.reynaud@gmail.com</a></b></p>
+    </div>
+  </div>
+</section>
+
+<style>
+footer{background:var(--navy);color:#9fb6cf;font-size:14px;padding:32px 0}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-between}
+footer details{max-width:46em}footer summary{cursor:pointer;color:#fff;font-weight:600}
+</style>
+<footer><div class="wrap">
+  <span>© 2026 Frédéric Reynaud · Trimaran – La régate des atolls</span>
+  <details><summary>Mentions légales et données personnelles</summary>
+    <p>Éditeur du site : Frédéric Reynaud, Orgon (13660), frederic.reynaud@gmail.com. Hébergement du site : GitHub Pages (GitHub Inc., 88 Colin P. Kelly Jr Street, San Francisco, CA 94107, États-Unis). Base de données : Google Firebase, serveurs à Paris.</p>
+    <p>Les données du formulaire de prévente (prénom, e-mail, version, quantité) sont conservées dans une base hébergée en France et servent uniquement à vous informer de la prévente. Elles ne sont ni vendues ni cédées. Pour les consulter ou les supprimer, écrivez à l’adresse ci-dessus. Le site n’utilise aucun cookie de mesure d’audience.</p>
+  </details>
+</div></footer>
+
+<script type="module">
+{
+  const f = document.getElementById("fpre"), msg = document.getElementById("fmsg"), btn = document.getElementById("fbtn");
+  const say = (t, ok) => { msg.textContent = t; msg.style.color = ok ? "" : "var(--coral)"; };
+  f.addEventListener("submit", async e => {
+    e.preventDefault();
+    const prenom = f.prenom.value.trim(), email = f.email.value.trim();
+    if (f.site.value) return;
+    if (!prenom) return say("Indiquez votre prénom.");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return say("Cette adresse e-mail ne semble pas valide.");
+    if (!document.getElementById("fok").checked) return say("Cochez la case d’accord pour vous inscrire.");
+    btn.disabled = true; say("Envoi en cours…", true);
+    try {
+      const { firebaseConfig } = await import("./firebase-config.js");
+      const { initializeApp } = await import("https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js");
+      const { getFirestore, collection, addDoc, serverTimestamp } = await import("https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js");
+      const db = getFirestore(initializeApp(firebaseConfig));
+      await addDoc(collection(db, "intentions"), { prenom, email, version: f.version.value, quantite: f.quantite.value, consentement: true, date: serverTimestamp() });
+      f.reset(); say("Merci " + prenom + " ! Vous serez prévenu·e à l’ouverture de la prévente.", true);
+    } catch (err) {
+      say("L’inscription n’a pas pu être envoyée. Réessayez plus tard, ou écrivez à frederic.reynaud@gmail.com.");
+    } finally { btn.disabled = false; }
+  });
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
