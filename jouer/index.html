@@ -837,6 +837,10 @@ function renderBoard(){
     for (const key of frontier()) if (rotsFor(key, card).length)
       s += `<polygon points="${polyStr(cellPts(key))}" fill="#FF6B3D33" stroke="#FF6B3D" stroke-width=".02" stroke-dasharray=".05 .03"/>`;
     if (ui.cell) s += cardSVG(cellPts(ui.cell), card, ui.rots[ui.ri], 'opacity=".9"');
+  } else if (!G.over && pl.human && G.turn===0 && G.phase==="play" && !ui.sel){
+    /* début du tour : toutes les positions possibles de la main, en pointillé fin */
+    for (const key of new Set(allMoves(0).map(m=>m.key)))
+      s += `<polygon points="${polyStr(cellPts(key))}" fill="none" stroke="#ffffffb3" stroke-width=".012" stroke-dasharray=".04 .035"/>`;
   }
   $("g").innerHTML = s;
 }
