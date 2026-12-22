@@ -36,6 +36,9 @@ main{padding:22px 0 40px}
 .legend{display:flex;gap:14px;font-size:13px;color:var(--soft)}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
 table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:6px 5px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
 .scroll{overflow-x:auto}
+.tabs[hidden]{display:none}.tabs{display:flex;gap:8px;margin-top:16px}.tabs button{background:transparent;border-color:#2b5585}.tabs button[aria-selected=true]{background:#fff;color:var(--navy);border-color:#fff}
+.ptop{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:10px}
+td.mail{white-space:normal;word-break:break-all}
 #gate{max-width:560px;margin:40px auto;text-align:center}
 #msg{color:var(--coral);font-weight:600}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -43,8 +46,9 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:6px 5px;b
 </head>
 <body>
 <header><div class="wrap">
-  <h1>Statistiques des parties</h1>
+  <h1>Tableau de bord Trimaran</h1>
   <p>Trimaran – La régate des atolls · toutes les parties terminées sur le site et dans l’appli</p>
+  <div class="tabs" id="tabs" role="tablist" hidden><button role="tab" id="tparties" aria-selected="true">Parties</button><button role="tab" id="tprev" aria-selected="false">Préventes</button></div>
   <div class="bar" id="filters" hidden>
     <select id="fmode" aria-label="Mode"><option value="">Tous les modes</option><option value="ordi">Contre l’ordinateur</option><option value="en ligne">En ligne</option><option value="solo">Solitaire</option></select>
     <select id="fn" aria-label="Nombre de joueurs"><option value="">Tous les nombres de joueurs</option><option value="1">Seul</option><option value="2">2 joueurs</option><option value="3">3 joueurs</option><option value="4">4 joueurs</option><option value="5">5 joueurs</option><option value="6">6 joueurs</option></select>
@@ -59,6 +63,11 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:6px 5px;b
     <p>Ces statistiques sont réservées à l’auteur du jeu. Connectez-vous avec le compte Google autorisé.</p>
     <button class="main" id="blogin">Se connecter avec Google</button>
     <p id="msg"></p>
+  </div>
+  <div id="prev" hidden>
+    <div class="kpis" id="pkpis"></div>
+    <section class="card"><div class="ptop"><h2 style="margin:0">Inscriptions à la prévente</h2><button class="main" id="bcsv">Exporter pour Excel</button></div><div class="scroll" id="plist"></div>
+    <p class="note">Les fiches de test se suppriment dans la console Firebase (Firestore Database, collection « intentions »).</p></section>
   </div>
   <div id="dash" hidden>
     <div class="kpis" id="kpis"></div>
@@ -102,11 +111,37 @@ A.onAuthStateChanged(auth, user=>{ if (user && !user.isAnonymous) load(); });
 $("breload").onclick = load;
 ["fmode","fn","fab"].forEach(id=>$(id).onchange = draw);
 
+let TAB = "parties", PREV = null;
+function show(t){ TAB = t; $("tparties").setAttribute("aria-selected", t==="parties"); $("tprev").setAttribute("aria-selected", t==="prev");
+  $("dash").hidden = t!=="parties"; $("filters").hidden = t!=="parties"; $("prev").hidden = t!=="prev"; }
+$("tparties").onclick = ()=>show("parties"); $("tprev").onclick = ()=>show("prev");
+const VERS = {standard:"Standard (cartes)", bakelite:"Bakélite (tuiles)", "les-deux":"Les deux"};
+const qn = q => q==="4 ou plus" ? 4 : (parseInt(q,10)||1);
+const dt = d => d && d.toDate ? d.toDate() : null;
+async function loadPrev(){
+  try {
+    const q = F.query(F.collection(db, "intentions"), F.orderBy("date", "desc"), F.limit(5000));
+    PREV = (await F.getDocs(q)).docs.map(d=>({id:d.id, ...d.data()}));
+  } catch(e){ PREV = null; $("pkpis").innerHTML = ""; $("plist").innerHTML = '<p id="msg">La liste des préventes n’est pas accessible pour l’instant (règles de la base).</p>'; return; }
+  const n = PREV.length, ex = v => PREV.filter(p=>p.version===v).reduce((s,p)=>s+qn(p.quantite),0);
+  $("pkpis").innerHTML = [[n, n>1?"inscrits":"inscrit"], [PREV.reduce((s,p)=>s+qn(p.quantite),0), "exemplaires souhaités"], [ex("standard"), "standard (cartes)"], [ex("bakelite"), "bakélite (tuiles)"], [ex("les-deux"), "« les deux me tentent »"]]
+    .map(([b,t])=>`<div class="kpi"><b>${b}</b><span>${t}</span></div>`).join("");
+  $("plist").innerHTML = n ? `<table><thead><tr><th>Date</th><th>Prénom</th><th>E-mail</th><th>Version</th><th>Exemplaires</th></tr></thead><tbody>${PREV.map(p=>{const d=dt(p.date);
+    return `<tr><td>${d? d.toLocaleDateString("fr-FR")+" "+d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}):""}</td><td>${esc(p.prenom||"")}</td><td class="mail"><a href="mailto:${esc(p.email||"")}">${esc(p.email||"")}</a></td><td>${esc(VERS[p.version]||p.version||"")}</td><td>${esc(p.quantite||"")}</td></tr>`}).join("")}</tbody></table>` : "<p>Aucune inscription pour l’instant.</p>";
+}
+$("bcsv").onclick = ()=>{
+  if (!PREV || !PREV.length) return;
+  const c = v => '"' + String(v??"").replace(/"/g,'""') + '"';
+  const lines = [["Date","Prénom","E-mail","Version","Exemplaires"].map(c).join(";")].concat(PREV.map(p=>{const d=dt(p.date);
+    return [d? d.toLocaleString("fr-FR"):"", p.prenom, p.email, VERS[p.version]||p.version, p.quantite].map(c).join(";")}));
+  const blob = new Blob(["\ufeff"+lines.join("\r\n")], {type:"text/csv;charset=utf-8"});
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "trimaran-preventes-"+new Date().toISOString().slice(0,10)+".csv"; a.click(); URL.revokeObjectURL(a.href);
+};
 async function load(){
   try {
     const q = F.query(F.collection(db, "parties"), F.orderBy("date", "desc"), F.limit(5000));
     ALL = (await F.getDocs(q)).docs.map(d=>({id:d.id, ...d.data()}));
-    $("gate").hidden = true; $("dash").hidden = false; $("filters").hidden = false; draw();
+    $("gate").hidden = true; $("tabs").hidden = false; show(TAB); draw(); loadPrev();
   } catch(e){
     $("gate").hidden = false; $("dash").hidden = true;
     $("msg").textContent = "Ce compte n’a pas accès aux statistiques. Connectez-vous avec frederic.reynaud@gmail.com.";
