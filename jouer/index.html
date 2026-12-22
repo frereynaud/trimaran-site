@@ -180,6 +180,8 @@ body.anim #acts{opacity:.5}
 .rk{width:100%;border-collapse:collapse;font-size:14px}.rk td,.rk th{padding:5px 4px;border-bottom:1px solid #2b5585;text-align:center}.rk td:nth-child(2),.rk th:nth-child(2){text-align:left}
 .rk tr.me{color:#ffd166}
 #btake{margin-top:8px}
+.pub{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #2b5585}.pub span{flex:1}
+.rk td.best{color:#ffd166;font-weight:700}
 #logl{font-size:13px;color:#bcd6ea;max-height:30vh;overflow:auto;border-top:1px solid #2b5585;margin-top:12px;padding-top:8px}
 </style>
 <div class="ov" id="ovStart">
@@ -195,9 +197,11 @@ body.anim #acts{opacity:.5}
     <div class="row"><button class="bt main" id="bstart" style="flex:1">Larguer les amarres</button></div>
     <h3 class="h3">En ligne entre amis</h3>
     <label class="lbl">Votre nom de skipper<input id="inom" maxlength="20" autocomplete="nickname" placeholder="Ex. : Fred"></label>
-    <div class="row"><button class="bt main" id="bcreate" style="flex:1">Créer une partie</button></div>
+    <div class="row"><button class="bt main" id="bcreate" style="flex:1">Créer une partie privée</button><button class="bt" id="bcreatepub" style="flex:1">Créer une partie publique</button></div>
     <div class="row"><input id="icode" maxlength="4" placeholder="CODE" autocomplete="off" style="flex:1;text-transform:uppercase;letter-spacing:4px;text-align:center"><button class="bt" id="bjoin" style="flex:1">Rejoindre</button></div>
     <p class="err" id="onerr"></p>
+    <p style="display:flex;align-items:center;gap:8px;margin:10px 0 4px"><b style="flex:1">Parties publiques ouvertes</b><button class="bt" id="bpubref" aria-label="Actualiser la liste">↻ Actualiser</button></p>
+    <div id="publist"><p class="sub">Touchez « Actualiser » pour voir les parties qui attendent des joueurs.</p></div>
     <div class="row"><button class="bt" id="bstats" style="flex:1">📊 Statistiques et classement</button></div>
     <details><summary>Règles en bref</summary>
       <ul>
@@ -215,7 +219,7 @@ body.anim #acts{opacity:.5}
 <div class="ov" id="ovLobby" hidden>
   <div class="sheet">
     <h2>Partie en ligne</h2>
-    <p>Code à donner à vos amis :</p>
+    <p id="lkind">Code à donner à vos amis :</p>
     <p class="code" id="lcode">----</p>
     <div class="row"><button class="bt" id="bcopy" style="flex:1">Copier le lien d’invitation</button></div>
     <p class="sub" id="llink"></p>
@@ -229,6 +233,8 @@ body.anim #acts{opacity:.5}
   <div class="sheet">
     <h2>Statistiques</h2>
     <div id="smine"><p class="sub">Chargement…</p></div>
+    <h3 class="h3">Meilleurs scores</h3>
+    <div id="sbest"></div>
     <h3 class="h3">Classement des parties en ligne</h3>
     <div id="srank"></div>
     <p class="sub" id="sgoogle"></p>
@@ -939,24 +945,27 @@ function rotOut(Gl, seat){
 }
 function newCode(){ const A = "ABCDEFGHJKMNPQRSTUVWXYZ"; let c = ""; for (let i=0;i<4;i++) c += A[Math.floor(Math.random()*A.length)]; return c; }
 
-$("bcreate").onclick = async ()=>{
-  onErr(""); $("bcreate").disabled = true;
+$("bcreate").onclick = ()=>createRoom(false);
+$("bcreatepub").onclick = ()=>createRoom(true);
+async function createRoom(pub){
+  onErr(""); $("bcreate").disabled = $("bcreatepub").disabled = true;
   try {
     const {db, f, auth} = await fb(); const uid = auth.currentUser.uid;
     let code;
     for (let k=0;k<6;k++){
       code = newCode(); const ref = f.doc(db, "rooms", code);
       const ok = await f.runTransaction(db, async t=>{ const d = await t.get(ref); if (d.exists()) return false;
-        t.set(ref, {code, host:uid, status:"lobby", players:[{uid, name:myName()}], s:"", v:0, fx:[], updatedAt:f.serverTimestamp()}); return true; });
+        t.set(ref, {code, host:uid, status:"lobby", public:pub, hostName:myName(), players:[{uid, name:myName()}], s:"", v:0, fx:[], updatedAt:f.serverTimestamp()}); return true; });
       if (ok) break; code = null;
     }
     if (!code) throw new Error("code");
     saveProfileName(); openLobby(code);
   } catch(e){ onErr("Impossible de créer la partie : vérifiez votre connexion."); }
-  $("bcreate").disabled = false;
-};
-$("bjoin").onclick = async ()=>{
-  onErr(""); const code = ($("icode").value||"").trim().toUpperCase();
+  $("bcreate").disabled = $("bcreatepub").disabled = false;
+}
+$("bjoin").onclick = ()=>joinRoom(($("icode").value||"").trim().toUpperCase());
+async function joinRoom(code){
+  onErr("");
   if (!/^[A-Z]{4}$/.test(code)) return onErr("Le code fait 4 lettres.");
   $("bjoin").disabled = true;
   try {
@@ -973,7 +982,22 @@ $("bjoin").onclick = async ()=>{
     else onErr({absent:"Aucune partie avec ce code.", commencee:"Cette partie a déjà commencé.", pleine:"Cette partie est complète (6 joueurs)."}[res]);
   } catch(e){ onErr("Impossible de rejoindre : vérifiez votre connexion."); }
   $("bjoin").disabled = false;
-};
+}
+async function loadPublic(){
+  $("publist").innerHTML = '<p class="sub">Recherche…</p>';
+  try {
+    const {db, f} = await fb();
+    const q = f.query(f.collection(db, "rooms"), f.where("public", "==", true), f.where("status", "==", "lobby"), f.limit(20));
+    const now = Date.now();
+    const rooms = (await f.getDocs(q)).docs.map(d=>d.data())
+      .filter(r=>r.players.length < 6 && r.updatedAt && now - r.updatedAt.toMillis() < 20*60000)
+      .sort((a,b)=>b.updatedAt.toMillis()-a.updatedAt.toMillis());
+    $("publist").innerHTML = rooms.length ? rooms.map(r=>`<div class="pub"><span>Partie de <b>${esc(r.hostName||r.players[0].name)}</b> · ${r.players.length}/6 joueurs</span><button class="bt main" data-code="${esc(r.code)}">Rejoindre</button></div>`).join("")
+      : '<p class="sub">Aucune partie publique en attente. Créez-en une : d’autres skippers pourront vous rejoindre.</p>';
+  } catch(e){ $("publist").innerHTML = '<p class="err">Liste indisponible : vérifiez votre connexion.</p>'; }
+}
+$("bpubref").onclick = loadPublic;
+$("publist").addEventListener("click", e=>{ const b = e.target.closest("button[data-code]"); if (b) joinRoom(b.dataset.code); });
 function openLobby(code){
   NET.code = code; $("ovStart").hidden = true; $("ovLobby").hidden = false; $("lcode").textContent = code;
   const link = location.href.split(/[?#]/)[0] + "?partie=" + code;
@@ -1007,6 +1031,7 @@ function onRoom(r){
   NET.room = r; NET.lastSeen = Date.now();
   const uid = FB.auth.currentUser.uid, me = r.players.findIndex(x=>x.uid===uid);
   if (r.status === "lobby"){
+    $("lkind").textContent = r.public ? "Partie publique : elle apparaît dans la liste de tous les joueurs. Vous pouvez aussi donner ce code :" : "Partie privée. Code à donner à vos amis :";
     $("lplayers").innerHTML = r.players.map((x,i)=>"<li>"+esc(x.name)+(x.uid===uid?" (vous)":"")+(i===0?" · capitaine":"")+"</li>").join("");
     $("lcount").textContent = r.players.length+" / 6";
     const host = r.host === uid;
@@ -1051,7 +1076,7 @@ function netArmTakeover(){
     return;
   }
   NET.timer = setTimeout(()=>{ if (!G || G.over || G.phase!=="remote") return;
-    $("btake").textContent = "Faire jouer "+G.players[G.turn].name+" automatiquement"; $("btake").hidden = false; }, 90000);
+    $("btake").textContent = "Faire jouer "+G.players[G.turn].name+" automatiquement"; $("btake").hidden = false; }, 30000);
 }
 function netTakeover(){
   if (!NET.on || !G || G.over || G.phase!=="remote") return;
@@ -1088,8 +1113,10 @@ async function recordStats(won, score){
     else if (G.n === 1){ d.solo_games = inc(1); if (score >= 75) d.solo_75 = inc(1); }
     else { d.bots_games = inc(1); if (won) d.bots_wins = inc(1); }
     await f.setDoc(f.doc(db, "players", auth.currentUser.uid), d, {merge:true});
-    if (G.n === 1){ const ref = f.doc(db, "players", auth.currentUser.uid); const cur = (await f.getDoc(ref)).data()||{};
-      if (!(cur.solo_best >= score)) await f.setDoc(ref, {solo_best: score}, {merge:true}); }
+    const ref = f.doc(db, "players", auth.currentUser.uid), cur = (await f.getDoc(ref)).data()||{}, k = "best_n"+G.n, up = {};
+    if (!(cur[k] >= score)) up[k] = score;
+    if (G.n === 1 && !(cur.solo_best >= score)) up.solo_best = score;
+    if (Object.keys(up).length) await f.setDoc(ref, up, {merge:true});
   } catch(e){}
 }
 async function openStats(){
@@ -1108,6 +1135,13 @@ async function openStats(){
     const rows = (await f.getDocs(q)).docs.map((d,i)=>{ const x = d.data();
       return `<tr class="${d.id===uid?"me":""}"><td>${i+1}</td><td>${esc(x.name||"Skipper")}</td><td>${x.online_games||0}</td><td>${x.online_wins||0}</td></tr>`; });
     $("srank").innerHTML = rows.length ? `<table class="rk"><tr><th>#</th><th>Skipper</th><th>Parties</th><th>Victoires</th></tr>${rows.join("")}</table>` : '<p class="sub">Personne au classement pour l’instant : gagnez une partie en ligne !</p>';
+    const cats = [[1,"Seul"],[2,"1 adversaire"],[3,"2 adversaires"],[4,"3 adversaires"],[5,"4 adversaires"],[6,"5 adversaires"]];
+    const tops = await Promise.all(cats.map(([n])=>f.getDocs(f.query(f.collection(db, "players"), f.orderBy("best_n"+n, "desc"), f.limit(1)))
+      .then(r=>r.docs[0] ? {name: r.docs[0].data().name, v: r.docs[0].data()["best_n"+n], me: r.docs[0].id===uid} : null).catch(()=>null)));
+    $("sbest").innerHTML = `<table class="rk"><tr><th>Catégorie</th><th></th><th>Mon record</th><th>Record général</th></tr>${cats.map(([n,l],i)=>{
+      const t = tops[i], mine = me["best_n"+n];
+      return `<tr><td>${l}</td><td></td><td>${mine!=null ? mine+" milles" : "–"}</td><td class="${t&&t.me?"best":""}">${t ? t.v+" milles · "+esc(t.name||"Skipper") : "–"}</td></tr>`; }).join("")}</table>
+      <p class="sub">Scores en milles, contre l’ordinateur et en ligne confondus.</p>`;
     const google = auth.currentUser.providerData.some(p=>p.providerId==="google.com");
     $("bgoogle").hidden = google;
     $("sgoogle").textContent = google ? "Vos statistiques sont liées à votre compte Google." : "Sans compte, vos statistiques restent sur cet appareil.";
