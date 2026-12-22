@@ -1123,6 +1123,7 @@ $("bgoogle").onclick = async ()=>{
     toast("Compte Google relié"); openStats();
   } catch(e){ toast("Connexion Google impossible ici"); }
 };
+if (/[?&]t=1/.test(location.search)) window.__T = {get G(){return G}, AUTO, NET, autoAct};
 { const m = location.search.match(/[?&]partie=([A-Za-z]{4})/); if (m){ $("icode").value = m[1].toUpperCase(); } }
 
 /* ================== jeu automatique si inactif, abandon ================== */
