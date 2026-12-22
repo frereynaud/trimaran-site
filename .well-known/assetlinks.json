@@ -1,0 +1,10 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "fr.regatedesatolls.trimaran",
+    "sha256_cert_fingerprints": [
+      "98:8C:C4:EB:FB:A5:36:A9:DA:A6:D1:A0:D0:6E:D7:79:5E:44:2C:B0:FF:EF:2D:1F:3E:EC:7D:A9:CE:34:86:AF"
+    ]
+  }
+}]
