@@ -318,6 +318,8 @@ function newGame(nOpp){
        board:{}, rocks:{}, atolls:[], turn:(dealer+1)%n, phase:"play", passes:0,
        skip:false, last:null, log:[], over:false, why:"", tick:0, hs: n===1 ? 4 : 3};
   G.board[K(["u",0,0])] = {card:ph, r:0};
+  G.st = {t0: Date.now(), turns:0, brume:0, recif:0, brumeWinds:0, grains:0};
+  G.players.forEach((p,i)=>{ p.st = {cards:0, passF:0, passV:0, grains:0, hoistTurn:null}; p.order = (i - G.turn + n) % n; });
   log(n===1 ? "Le Phare est posé. Partie en solitaire : visez 75 milles !" : "Le Phare est posé. "+V(G.players[G.turn],"commence","commencez")+".");
 }
 
@@ -641,7 +643,10 @@ function fxPlay(kind, w){
   setTimeout(()=>d.remove(), dur-300);
   return dur;
 }
+function stOk(){ if (!G.st) G.st = {t0:Date.now(), turns:0, brume:0, recif:0, brumeWinds:0, grains:0};
+  G.players.forEach((p,i)=>{ if (!p.st) p.st = {cards:0, passF:0, passV:0, grains:0, hoistTurn:null}; if (p.order==null) p.order = i; }); }
 function place(p, m){
+  stOk();
   const pl = G.players[p];
   let card;
   if (m.src==="h") card = pl.hand.splice(m.i,1)[0];
@@ -649,12 +654,18 @@ function place(p, m){
          log(V(pl,"hisse","hissez")+" ses couleurs : pavillon "+NOM[pl.flags[m.i]]+" !"); toast((pl.human?"Vous hissez":"⚑ "+pl.name+" hisse")+" le pavillon "+NOM[pl.flags[m.i]]); fx("flag", {col:pl.flags[m.i], name:pl.name, human:pl.human}); }
   G.board[m.key] = {card, r:m.r};
   G.last = m.key;
+  pl.st.cards++;
+  if (card.flag) pl.st.hoistTurn = G.st.turns;
+  if (card.t==="B") G.st.brume++;
+  if (card.t==="R") G.st.recif++;
   if (card.t==="v" && !card.flag){ sfx("pose"); if (NET.on && NET.rec) NET.fxq.push(["pose", null]); }
   G.passes = 0;
   if (card.t==="R"){ const [t,a,b]=P(m.key); verts(t,a,b).forEach(v=>G.rocks[VK(v)]=1); log(V(pl,"pose","posez")+" le Récif."); fx("recif"); }
   else if (card.t==="B"){ log(V(pl,"pose","posez")+" une Brume."); fx("brume"); }
   for (const at of atollsAt(m.key)){
+    at.t = G.st.turns; at.by = pl.name; at.brume = around(...at.v).some(c=>G.board[K(c)] && G.board[K(c)].card.t==="B");
     G.atolls.push(at);
+    if (card.t==="B" && G.captured < 9 && G.winds.length) G.st.brumeWinds++;
     if (G.captured < 9 && G.winds.length){
       const w = G.winds.pop(); pl.winds.push(w); G.captured++;
       const s = "Atoll "+NOM[at.col]+" ! "+V(pl,"capture","capturez")+" le vent "+w+" ("+BEAU[w]+")";
@@ -673,7 +684,8 @@ function give(p, i){
   if (G.players[p].human || G.players[right(p)].human) sfx("give");
 }
 function blockedGive(p, i){
-  const pl = G.players[p]; G.vpass = false;
+  stOk();
+  const pl = G.players[p]; if (G.vpass) pl.st.passV++; else pl.st.passF++; G.vpass = false;
   if (pl.hand.length && G.n>1) give(p, i);
   if (G.deck.length){
     const k = pl.hand.length;
@@ -695,6 +707,7 @@ function finishTurn(p){
   advance();
 }
 function grain(p){
+  stOk(); G.st.grains++; G.players[(p+1)%G.n].st.grains++;
   const hs = G.players.map(x=>x.hand);
   G.players.forEach((x,i)=>{ x.hand = hs[(i-1+G.n)%G.n]; });
   G.skip = true;
@@ -702,6 +715,7 @@ function grain(p){
   log(s); toast(G.n===1 ? "⛈ Grain ! Vous passez votre tour" : "⛈ Grain ! Les mains passent à gauche"); fx("grain");
 }
 function advance(){
+  stOk(); G.st.turns++;
   G.phase = "wait";
   G.turn = (G.turn+1)%G.n;
   while (G.skip){
@@ -720,7 +734,9 @@ function end(why){
   G.over = true; G.why = why; G.phase = "over";
   G.players.forEach(p=>p.revealed = true);
   render();
-  if (NET.on && (NET.rec || NET.takeover)) netPush();
+  const mine = !NET.on || NET.rec || NET.takeover;
+  if (NET.on && mine) netPush();
+  if (mine) recordGame(why);
   whenIdle(showEnd);
 }
 function scores(){
@@ -1118,6 +1134,32 @@ async function recordStats(won, score){
     if (!(cur[k] >= score)) up[k] = score;
     if (G.n === 1 && !(cur.solo_best >= score)) up.solo_best = score;
     if (Object.keys(up).length) await f.setDoc(ref, up, {merge:true});
+  } catch(e){}
+}
+async function recordGame(why){
+  try {
+    stOk();
+    const sc = scores(), best = Math.max(...sc.map(x=>x.t));
+    let blocked = 0;
+    for (const k of Object.keys(G.rocks)){ const [a,b] = k.split(",").map(Number); if (around(a,b).filter(c=>G.board[K(c)]).length >= 4) blocked++; }
+    const doc = {
+      mode: NET.on ? "en ligne" : (G.n===1 ? "solo" : "ordi"), n: G.n, why, abandon: !!G.abandon,
+      duree: Math.round((Date.now() - G.st.t0)/1000), tours: G.st.turns, vents: G.captured, piocheRestante: G.deck.length,
+      atolls: G.atolls.length, atollsBrume: G.atolls.filter(a=>a.brume).length,
+      brume: G.st.brume, recif: G.st.recif, recifPointsBloques: blocked, ventsParBrume: G.st.brumeWinds, grains: G.st.grains,
+      joueurs: G.players.map((p,i)=>{
+        const flagAt = G.atolls.filter(a=>p.flags.includes(a.col));
+        return { nom: (NET.on || !p.human) ? p.name : myName(), humain: NET.on ? true : !!p.human, ordre: p.order,
+          score: sc[i].t, ptsVents: sc[i].w, ptsAtolls: 7*sc[i].a, atollsCouleur: sc[i].a,
+          atollsFermes: G.atolls.filter(a=>a.by===p.name).length, vents: p.winds.length,
+          hisse: !!p.hoisted, tourHisse: p.st.hoistTurn, atollsApresHisse: p.st.hoistTurn==null ? 0 : flagAt.filter(a=>a.t >= p.st.hoistTurn).length,
+          cartes: p.st.cards, passesObligees: p.st.passF, passesChoisies: p.st.passV, grainsSubis: p.st.grains,
+          gagnant: G.n===1 ? sc[i].t >= 75 : sc[i].t === best };
+      })
+    };
+    const {db, f} = await fb();
+    doc.date = f.serverTimestamp();
+    await f.addDoc(f.collection(db, "parties"), doc);
   } catch(e){}
 }
 async function openStats(){
