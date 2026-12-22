@@ -15,7 +15,7 @@ h1{font-size:clamp(30px,5vw,44px)}h2{font-size:22px}
 header{background:var(--navy);color:#fff;padding:24px 0 20px}
 .wrap{max-width:1240px;margin:0 auto;padding:0 18px}
 header p{color:#a9c4de;margin:0}
-.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.bar[hidden]{display:none}.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
 select,button{font:600 15px Poppins,sans-serif;min-height:44px;border-radius:10px;border:1px solid #2b5585;padding:0 12px;background:#123459;color:#fff}
 button.main{background:var(--coral);border-color:var(--coral)}
 main{padding:22px 0 40px}
@@ -92,8 +92,12 @@ const row = (label, value, max, txt, cls="", exp=null) => `<div class="row"><spa
 
 $("blogin").onclick = async ()=>{
   $("msg").textContent = "";
-  try { await A.signInWithPopup(auth, new A.GoogleAuthProvider()); } catch(e){ $("msg").textContent = "Connexion impossible : "+(e.code||"erreur"); }
+  const prov = new A.GoogleAuthProvider();
+  try { await A.signInWithPopup(auth, prov); }
+  catch(e){ if (/popup|cancelled|operation-not-supported/.test(e.code||"")) { try { await A.signInWithRedirect(auth, prov); } catch(e2){ $("msg").textContent = "Connexion impossible : "+(e2.code||"erreur"); } }
+    else $("msg").textContent = "Connexion impossible : "+(e.code||"erreur"); }
 };
+A.getRedirectResult(auth).catch(e=>{ $("msg").textContent = "Connexion impossible : "+(e.code||"erreur"); });
 A.onAuthStateChanged(auth, user=>{ if (user && !user.isAnonymous) load(); });
 $("breload").onclick = load;
 ["fmode","fn","fab"].forEach(id=>$(id).onchange = draw);
