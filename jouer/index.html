@@ -1254,7 +1254,10 @@ $("hand").addEventListener("click", e=>{
     const c = selCard();
     const n = frontier().filter(k=>rotsFor(k,c).length).length;
     setMsg(n ? "Touchez un emplacement valide ("+n+" possible"+(n>1?"s":"")+")." : "Cette carte ne peut aller nulle part : choisissez-en une autre.");
-  } else if ((G.phase==="give"||G.phase==="blocked") && sel.src==="h"){ ui.sel = sel; setMsg("Valider pour donner cette carte à "+G.players[right(0)].name+"."); }
+  } else if ((G.phase==="give"||G.phase==="blocked") && sel.src==="h"){ ui.sel = sel;
+    const to = G.players[right(0)].name, rest = G.deck.length ? " Vos autres cartes repartiront sous la pioche et vous en reprendrez de nouvelles." : " La pioche est vide : vous passez votre tour.";
+    setMsg(G.phase==="give" ? "Valider pour donner cette carte à "+to+"."
+      : (G.vpass ? "Vous passez : " : "Vous êtes bloqué : ")+"« Valider » pour donner cette carte à "+to+"."+rest); }
   render();
 });
 $("bpass").onclick = ()=>{
