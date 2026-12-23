@@ -17,6 +17,14 @@ const TYPES = {
 const DIST = [100, 200, 500, 1000, 2000, 5000];
 // Serveur ouvert à tous les projets ; overpass-api.de, lui, exclut l'usage commercial.
 const SERVEURS = ['https://overpass.private.coffee/api/interpreter'];
+// Secours sans horaires : annuaire des entreprises de l'État. Codes NAF d'avant 2027, à revoir quand la nouvelle nomenclature s'appliquera.
+const ANNUAIRE = 'https://recherche-entreprises.api.gouv.fr/near_point';
+const NAF = {
+  '47.61Z': ['librairie', { shop: 'books' }], '10.71C': ['boulangerie', { shop: 'bakery' }], '47.76Z': ['fleuriste', { shop: 'florist' }],
+  '47.22Z': ['boucherie', { shop: 'butcher' }], '47.25Z': ['caviste', { shop: 'wine' }], '47.52A': ['bricolage', { shop: 'hardware' }],
+  '47.52B': ['bricolage', { shop: 'hardware' }], '47.79Z': ['brocante', { shop: 'second_hand' }], '56.30Z': ['cafe', { amenity: 'cafe' }],
+  '47.73Z': ['pharmacie', { amenity: 'pharmacy' }]
+};
 const PAUSE_ALERTE = 5 * 60e3; // une alerte toutes les 5 minutes au plus
 const MARGE = 8000; // on charge large et on garde en mémoire : peu de demandes, et l'essai continue si le serveur tombe
 const AGE_MAX = 7 * 24 * 3600e3;
@@ -69,10 +77,31 @@ function requete(c, rayon) {
   return `[out:json][timeout:20];(${f.join('')});out center 3000;`;
 }
 
+async function secours(c, rayon) {
+  const codes = Object.keys(NAF).filter((k) => S.envies.includes(NAF[k][0]));
+  if (!codes.length) return null;
+  const vus = new Map();
+  for (let page = 1, pages = 1; page <= pages && page <= 20; page++) {
+    const q = new URLSearchParams({ lat: c.lat, long: c.lon, radius: rayon / 1000, activite_principale: codes.join(','), page, per_page: 25, minimal: true, include: 'matching_etablissements' });
+    const r = await fetch(ANNUAIRE + '?' + q);
+    if (!r.ok) throw new Error(r.status);
+    const j = await r.json();
+    pages = j.total_pages;
+    for (const e of j.results) for (const m of e.matching_etablissements || []) {
+      const n = NAF[m.activite_principale];
+      if (!n || m.etat_administratif !== 'A' || !m.latitude || !m.longitude) continue;
+      const nom = m.liste_enseignes?.[0] || m.nom_commercial || e.nom_complet;
+      vus.set(m.siret, { id: 'siret' + m.siret, lat: +m.latitude, lon: +m.longitude, tags: { ...n[1], name: nom } });
+    }
+    await new Promise((f) => setTimeout(f, 200)); // au plus 5 demandes par seconde
+  }
+  return [...vus.values()];
+}
+
 async function chercher() {
   if (charge || !pos || !(S.envies.length + S.mots.length) || Date.now() < reessai) return;
   const cle = JSON.stringify([S.envies, S.mots]), d = DIST[S.i];
-  if (zone && zone.cle === cle && Date.now() - zone.t < AGE_MAX && metres(pos, zone) + d <= zone.rayon) return;
+  if (zone && zone.cle === cle && Date.now() - zone.t < (zone.secours ? 3600e3 : AGE_MAX) && metres(pos, zone) + d <= zone.rayon) return;
   charge = true; erreur = ''; dessiner();
   const c = { lat: +pos.lat.toFixed(2), lon: +pos.lon.toFixed(2) }, rayon = d + MARGE;
   let ok = false;
@@ -89,6 +118,13 @@ async function chercher() {
       break;
     } catch { /* serveur suivant */ } finally { clearTimeout(t); }
   }
+  if (!ok) try {
+    const large = d + 3000, trouves = await secours(c, large);
+    if (trouves) {
+      lieux = trouves; zone = { ...c, rayon: large, cle, t: Date.now(), secours: true }; ok = true;
+      try { localStorage.setItem('teve-lieux', JSON.stringify({ zone, lieux })); } catch { /* mémoire vive */ }
+    }
+  } catch { /* annuaire indisponible aussi */ }
   if (!ok) { erreur = 'Le serveur des commerces ne répond pas. Nouvel essai dans une minute.' + (lieux.length ? ' En attendant, j\'utilise les commerces déjà chargés.' : ''); reessai = Date.now() + 60e3; }
   charge = false; tout();
 }
@@ -176,6 +212,7 @@ function dessiner() {
   $('liste').replaceChildren(...vus.slice(0, 12).map((l) => el('li', {},
     el('span', {}, el('b', { textContent: nom(l) }), `${cap(l.envie.article)} à ${dTxt(l.d)}, ${horaires(l).txt}`),
     el('a', { className: 'btn', href: maps(l), target: '_blank', rel: 'noopener', textContent: 'Y aller' }))));
+  $('source').hidden = !(actif && zone?.secours);
   $('vide').hidden = vus.length > 0;
   $('vide').textContent = pos && !charge && zone ? 'Aucun commerce connu dans le coin pour ces envies.' : 'La liste apparaît une fois l\'essai démarré.';
 }

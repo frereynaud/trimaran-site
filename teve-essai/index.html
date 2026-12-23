@@ -66,6 +66,7 @@ summary{font-weight:700;min-height:44px;cursor:pointer;padding-top:10px}
 <label class="opt"><input id="inconnu" type="checkbox"> Prévenir aussi quand les horaires sont inconnus</label>
 
 <h2>Autour de toi</h2>
+<p id="source" class="note" hidden>Serveur principal en panne : j'utilise l'annuaire des entreprises de l'État. Il ne donne pas les horaires, ignore les fromageries et les envies écrites à la main, et peut lister des adresses sans vitrine.</p>
 <ul id="liste"></ul>
 <p id="vide" class="note">La liste apparaît une fois l'essai démarré.</p>
 
@@ -80,8 +81,8 @@ summary{font-weight:700;min-height:44px;cursor:pointer;padding-top:10px}
 
 <h2>À savoir</h2>
 <p class="note">Garde la page ouverte et l'écran allumé : c'est un essai, il s'arrête quand le téléphone se met en veille. En voiture, laisse un passager s'en occuper.</p>
-<p class="note">Ta position reste dans ton téléphone. Seul un point arrondi à environ 1 km est envoyé à un serveur public (private.coffee) pour charger les commerces des alentours. Le carnet n'est enregistré que sur ce téléphone.</p>
-<p class="note">Commerces : © les contributeurs d'<a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>. Certains manquent, et les horaires peuvent être faux.</p>
+<p class="note">Ta position reste dans ton téléphone. Seul un point arrondi à environ 1 km est envoyé à un serveur public (private.coffee, ou l'annuaire des entreprises de l'État en secours) pour charger les commerces des alentours. Le carnet n'est enregistré que sur ce téléphone.</p>
+<p class="note">Commerces : © les contributeurs d'<a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, ou annuaire des entreprises (data.gouv.fr). Certains manquent, et les horaires peuvent être faux.</p>
 </main>
 <div id="alerte" role="alertdialog" aria-labelledby="aTitre" hidden><div>
 <h2 id="aTitre"></h2><p id="aNom" style="font-weight:900"></p><p id="aInfo"></p>
@@ -89,6 +90,6 @@ summary{font-weight:700;min-height:44px;cursor:pointer;padding-top:10px}
 <div class="deux"><button id="aPlusTard" type="button">Une autre fois</button><button id="aPasse" type="button">Envie passée</button></div>
 </div></div>
 <script src="opening_hours.min.js"></script>
-<script src="app.js"></script>
+<script src="app.js?2"></script>
 </body>
 </html>
