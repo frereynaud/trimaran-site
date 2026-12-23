@@ -230,6 +230,8 @@ body.anim #acts{opacity:.5}
     <p style="display:flex;align-items:center;gap:8px;margin:10px 0 4px"><b style="flex:1">Parties publiques ouvertes</b><button class="bt" id="bpubref" aria-label="Actualiser la liste">↻ Actualiser</button></p>
     <div id="publist"><p class="sub">Touchez « Actualiser » pour voir les parties qui attendent des joueurs.</p></div>
     <div class="row"><button class="bt" id="bstats" style="flex:1">📊 Statistiques et classement</button></div>
+    <p class="sub" id="acct">Sans compte, votre progression reste sur cet appareil.</p>
+    <div class="row"><button class="bt" id="bacct" style="flex:1">👤 Sauvegarder ma progression avec Google</button></div>
     <details id="dinst"><summary>📲 Installer le jeu sur votre téléphone</summary>
       <p>Trimaran s’installe comme une appli, avec son icône sur l’écran d’accueil. Il s’ouvre en plein écran et reste jouable sans connexion contre l’ordinateur et en solitaire.</p>
       <div class="row" id="rinst" hidden><button class="bt main" id="binst" style="flex:1">Installer Trimaran</button></div>
@@ -282,7 +284,7 @@ body.anim #acts{opacity:.5}
     <h3 class="h3">Classement des parties en ligne</h3>
     <div id="srank"></div>
     <p class="sub" id="sgoogle"></p>
-    <div class="row"><button class="bt" id="bgoogle" style="flex:1">Garder mes statistiques avec Google</button><button class="bt main" id="bsclose" style="flex:1">Fermer</button></div>
+    <div class="row"><button class="bt" id="bgoogle" style="flex:1">👤 Sauvegarder avec Google</button><button class="bt main" id="bsclose" style="flex:1">Fermer</button></div>
   </div>
 </div>
 <div class="ov" id="ovMenu" hidden>
@@ -992,7 +994,10 @@ function fb(){
     FB.f = f; FB.au = au; FB.app = a.initializeApp(FB.cfg); FB.db = f.getFirestore(FB.app); FB.auth = au.getAuth(FB.app);
     if (/[?&]t=1/.test(location.search)) await au.setPersistence(FB.auth, au.inMemoryPersistence);
     await new Promise(r=>{ const off = au.onAuthStateChanged(FB.auth, ()=>{ off(); r(); }); });
+    try { const r = await au.getRedirectResult(FB.auth); if (r && r.user) await afterGoogle(null); }
+    catch(e){ if (e.code === "auth/credential-already-in-use"){ const c = au.GoogleAuthProvider.credentialFromError(e); if (c){ await au.signInWithCredential(FB.auth, c); await afterGoogle(null); } } }
     if (!FB.auth.currentUser) await au.signInAnonymously(FB.auth);
+    setTimeout(refreshAcct, 0);
     return FB;
   })();
   FB.p.catch(()=>{ FB.p = null; });
@@ -1240,21 +1245,68 @@ async function openStats(){
       const t = tops[i], mine = me["best_n"+n];
       return `<tr><td>${l}</td><td></td><td>${mine!=null ? mine+" milles" : "–"}</td><td class="${t&&t.me?"best":""}">${t ? t.v+" milles · "+esc(t.name||"Skipper") : "–"}</td></tr>`; }).join("")}</table>
       <p class="sub">Scores en milles, contre l’ordinateur et en ligne confondus.</p>`;
-    const google = auth.currentUser.providerData.some(p=>p.providerId==="google.com");
-    $("bgoogle").hidden = google;
-    $("sgoogle").textContent = google ? "Vos statistiques sont liées à votre compte Google." : "Sans compte, vos statistiques restent sur cet appareil.";
+    const google = googleUser();
+    $("bgoogle").hidden = !!google;
+    $("sgoogle").textContent = google ? "Vos statistiques sont sauvegardées sur votre compte Google ("+(google.email||"")+")." : "Sans compte, vos statistiques restent sur cet appareil.";
   } catch(e){ $("smine").innerHTML = '<p class="err">Statistiques indisponibles : vérifiez votre connexion.</p>'; }
 }
 $("bstats").onclick = openStats;
 $("bstats2").onclick = ()=>{ $("ovMenu").hidden = true; openStats(); };
 $("bsclose").onclick = ()=>{ $("ovStats").hidden = true; };
-$("bgoogle").onclick = async ()=>{
-  try { const {auth, au} = await fb(); const prov = new au.GoogleAuthProvider();
-    try { await au.linkWithPopup(auth.currentUser, prov); }
-    catch(e){ if (e.code === "auth/credential-already-in-use"){ const c = au.GoogleAuthProvider.credentialFromError(e); await au.signInWithCredential(auth, c); } else throw e; }
-    toast("Compte Google relié"); openStats();
-  } catch(e){ toast("Connexion Google impossible ici"); }
-};
+/* ===== compte : sauvegarde de la progression avec Google ===== */
+const SUMK = ["online_games","online_wins","n2","n3","n4","n5","n6","bots_games","bots_wins","solo_games","solo_75"];
+const MAXK = ["solo_best","best_n1","best_n2","best_n3","best_n4","best_n5","best_n6"];
+async function readMine(){ try { const {db, f, auth} = FB; return (await f.getDoc(f.doc(db, "players", auth.currentUser.uid))).data() || null; } catch(e){ return null; } }
+/* fusionne la progression faite sans compte sur cet appareil dans le compte Google retrouvé */
+async function afterGoogle(old){
+  if (!old){ try { old = JSON.parse(localStorage.getItem("trimaran-anon") || "null"); } catch(e){} }
+  try { localStorage.removeItem("trimaran-anon"); } catch(e){}
+  if (!old) return;
+  const {db, f, auth} = FB, ref = f.doc(db, "players", auth.currentUser.uid);
+  const cur = (await f.getDoc(ref)).data() || {}, up = {updated: f.serverTimestamp()};
+  for (const k of SUMK) if (old[k]) up[k] = (cur[k]||0) + old[k];
+  for (const k of MAXK) if (old[k]!=null && (cur[k]==null || old[k] > cur[k])) up[k] = old[k];
+  if (!cur.name && old.name) up.name = old.name;
+  await f.setDoc(ref, up, {merge:true});
+}
+function googleUser(){ const u = FB.auth && FB.auth.currentUser; return u && u.providerData.find(p=>p.providerId==="google.com"); }
+function refreshAcct(){
+  const g = googleUser();
+  $("acct").textContent = g ? "Progression sauvegardée sur le compte Google "+(g.email||"")+" : retrouvez-la sur tous vos appareils." : "Sans compte, votre progression reste sur cet appareil. Avec Google, vous la retrouvez sur tous vos appareils.";
+  $("bacct").textContent = g ? "Se déconnecter" : "👤 Sauvegarder ma progression avec Google";
+  $("bacct").classList.toggle("main", !g); delete $("bacct").dataset.confirm;
+  if ($("bgoogle")){ $("bgoogle").hidden = !!g; }
+}
+async function googleLink(){
+  const {auth, au} = await fb(), prov = new au.GoogleAuthProvider();
+  prov.setCustomParameters({prompt: "select_account"});
+  const old = await readMine();
+  try { await au.linkWithPopup(auth.currentUser, prov); }
+  catch(e){
+    if (e.code === "auth/credential-already-in-use"){
+      /* ce compte Google a déjà une progression : on s'y connecte et on ajoute celle de cet appareil */
+      const c = au.GoogleAuthProvider.credentialFromError(e); await au.signInWithCredential(auth, c); await afterGoogle(old);
+    } else if (["auth/popup-blocked","auth/operation-not-supported-in-this-environment","auth/cancelled-popup-request"].includes(e.code)){
+      try { localStorage.setItem("trimaran-anon", JSON.stringify(old)); } catch(_){}
+      await au.linkWithRedirect(auth.currentUser, prov); return;
+    } else if (e.code === "auth/popup-closed-by-user") { return; }
+    else throw e;
+  }
+  toast("Progression sauvegardée avec Google"); refreshAcct();
+}
+async function acctClick(){
+  try {
+    await fb();
+    if (!googleUser()){ await googleLink(); return; }
+    const b = $("bacct");
+    if (!b.dataset.confirm){ b.dataset.confirm = "1"; b.textContent = "Confirmer : se déconnecter"; setTimeout(refreshAcct, 5000); return; }
+    await FB.au.signOut(FB.auth); await FB.au.signInAnonymously(FB.auth);
+    toast("Déconnecté : votre progression reste sur votre compte Google"); refreshAcct();
+  } catch(e){ toast("Connexion Google impossible ici. Essayez depuis votre navigateur."); }
+}
+$("bacct").onclick = acctClick;
+$("bgoogle").onclick = async ()=>{ await acctClick(); if (!$("ovStats").hidden) openStats(); };
+fb().then(refreshAcct).catch(()=>{});
 if (/[?&]t=1/.test(location.search)) window.__T = {get G(){return G}, get AUTO(){return AUTO}, NET, autoAct:()=>autoAct()};
 { const m = location.search.match(/[?&]partie=([A-Za-z]{4})/); if (m){ $("icode").value = m[1].toUpperCase(); } }
 
