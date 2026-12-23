@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#2340d9">
+<title>Té Vé ! Essai</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:light;--ink:#14163a;--blue:#2340d9;--pale:#e9ecfb;--sun:#ffc93c}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:#fff;color:var(--ink);font:500 16px/1.45 'Red Hat Display',system-ui,sans-serif}
+main,header>div{max-width:560px;margin:auto;padding:20px}
+header{background:var(--blue);color:#fff}
+h1{margin:0;font-size:46px;line-height:1;font-weight:900;color:var(--sun)}
+h2{margin:28px 0 12px;font-size:22px;font-weight:900}
+p{margin:8px 0}
+button,.btn,input[type=text],select{font:inherit;font-weight:700;border:0;border-radius:18px;min-height:52px;padding:0 18px;color:var(--ink);background:var(--pale)}
+button,.btn{cursor:pointer;display:flex;align-items:center;justify-content:center;text-decoration:none;text-align:center}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.big{width:100%;min-height:60px;font-size:18px;background:var(--sun)}
+.blue{background:var(--blue);color:#fff}
+#envies{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+#envies [aria-pressed=true]{background:var(--blue);color:#fff}
+form{display:flex;gap:10px;margin-top:10px}
+form input{flex:1;font-size:16px}
+.dist{background:var(--sun);border-radius:24px;padding:16px 20px 10px;margin-top:16px}
+.dist div{display:flex;justify-content:space-between;align-items:baseline}
+.dist output{font-size:28px;font-weight:900}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--ink)}
+.opt{display:flex;align-items:center;gap:12px;min-height:48px}
+.opt input{width:24px;height:24px;accent-color:var(--blue);flex:none}
+#radar{display:block;width:100%;max-width:340px;margin:12px auto}
+#etat{font-weight:700;min-height:24px}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:2px solid var(--pale)}
+li>span{flex:1}li b{display:block;font-weight:900;overflow-wrap:anywhere}
+li .btn{min-height:44px;font-size:15px}
+.note{font-size:14px;color:#4a4d70}
+#alerte{position:fixed;inset:0;z-index:5;background:var(--sun);overflow:auto;padding:24px}
+#alerte>div{max-width:520px;min-height:100%;margin:auto;display:flex;flex-direction:column;justify-content:center;gap:14px}
+#alerte h2{font-size:40px;line-height:1.05;margin:0}
+#alerte p{font-size:18px;margin:0}
+#alerte .deux{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#alerte button{background:#fff}
+select{width:100%;margin-top:8px}
+summary{font-weight:700;min-height:44px;cursor:pointer;padding-top:10px}
+</style>
+</head>
+<body>
+<header><div>
+<h1>Té Vé !</h1>
+<p>Tant qu'à faire, c'est à côté.</p>
+<svg id="radar" viewBox="0 0 340 340" role="img" aria-label="Commerces autour de toi"></svg>
+<p id="etat" role="status">Choisis tes envies, puis démarre.</p>
+<button id="go" class="big" type="button">Démarrer l'essai</button>
+</div></header>
+<main>
+<h2 style="margin-top:8px">J'irais bien, si c'est sur mon chemin</h2>
+<div id="envies"></div>
+<form id="autre"><input id="mot" type="text" maxlength="40" aria-label="Autre envie : mot dans le nom du commerce" placeholder="Autre : thé, laine, BD…"><button>Ajouter</button></form>
+<div class="dist"><div><label for="dist">Me prévenir à moins de</label><output id="distTxt"></output></div>
+<input id="dist" type="range" min="0" max="5" step="1"></div>
+<label class="opt"><input id="inconnu" type="checkbox"> Prévenir aussi quand les horaires sont inconnus</label>
+
+<h2>Autour de toi</h2>
+<ul id="liste"></ul>
+<p id="vide" class="note">La liste apparaît une fois l'essai démarré.</p>
+
+<h2>Mon carnet d'essai</h2>
+<p id="bilan"></p>
+<ul id="carnet"></ul>
+<button id="copier" type="button" style="margin-top:12px">Copier le carnet</button>
+
+<details><summary>Essayer sans bouger de chez toi</summary>
+<label for="faux">Faire comme si j'étais à :</label>
+<select id="faux"><option value="">Ma vraie position</option><option value="43.8370,5.0380">Cavaillon, centre</option><option value="43.6403,5.0970">Salon-de-Provence, centre</option><option value="43.9493,4.8055">Avignon, centre</option></select></details>
+
+<h2>À savoir</h2>
+<p class="note">Garde la page ouverte et l'écran allumé : c'est un essai, il s'arrête quand le téléphone se met en veille. En voiture, laisse un passager s'en occuper.</p>
+<p class="note">Ta position reste dans ton téléphone. Seul un point arrondi à environ 1 km est envoyé à un serveur public (private.coffee) pour charger les commerces des alentours. Le carnet n'est enregistré que sur ce téléphone.</p>
+<p class="note">Commerces : © les contributeurs d'<a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>. Certains manquent, et les horaires peuvent être faux.</p>
+</main>
+<div id="alerte" role="alertdialog" aria-labelledby="aTitre" hidden><div>
+<h2 id="aTitre"></h2><p id="aNom" style="font-weight:900"></p><p id="aInfo"></p>
+<a id="aMaps" class="btn big blue" target="_blank" rel="noopener">Y aller avec Google Maps</a>
+<div class="deux"><button id="aPlusTard" type="button">Une autre fois</button><button id="aPasse" type="button">Envie passée</button></div>
+</div></div>
+<script src="opening_hours.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
