@@ -70,6 +70,7 @@ td.mail{white-space:normal;word-break:break-all}
     <p class="note">Les fiches de test se suppriment dans la console Firebase (Firestore Database, collection « intentions »).</p></section>
   </div>
   <div id="dash" hidden>
+    <p class="note">Statistiques remises à zéro le 24 décembre 2026. La durée compte seulement le temps de jeu effectif : appli à l’écran et un geste ou un coup dans la dernière minute.</p>
     <div class="kpis" id="kpis"></div>
     <div class="grid">
       <section class="card"><h2>Parties par mode et par nombre de joueurs</h2><div id="cmode"></div><div id="cn" style="margin-top:12px"></div></section>
@@ -94,6 +95,9 @@ const app = initializeApp(cfg), db = F.getFirestore(app), auth = A.getAuth(app);
 const $ = id => document.getElementById(id);
 const esc = t => String(t).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let ALL = [];
+const SAISON = 2; // statistiques remises à zéro le 24 décembre 2026 : seules les parties de la saison 2 comptent
+const DJ = p => p.dureeJeu || 0; // temps de jeu effectif, pauses exclues (secondes)
+const mn = s => { s = Math.round(s); return Math.floor(s/60)+" min "+String(s%60).padStart(2,"0"); };
 const avg = a => a.length ? a.reduce((s,x)=>s+x,0)/a.length : 0;
 const pct = (a,b) => b ? Math.round(100*a/b) : 0;
 const f1 = x => (Math.round(x*10)/10).toLocaleString("fr-FR");
@@ -140,7 +144,7 @@ $("bcsv").onclick = ()=>{
 async function load(){
   try {
     const q = F.query(F.collection(db, "parties"), F.orderBy("date", "desc"), F.limit(5000));
-    ALL = (await F.getDocs(q)).docs.map(d=>({id:d.id, ...d.data()}));
+    ALL = (await F.getDocs(q)).docs.map(d=>({id:d.id, ...d.data()})).filter(p=>p.saison===SAISON);
     $("gate").hidden = true; $("tabs").hidden = false; show(TAB); draw(); loadPrev();
   } catch(e){
     $("gate").hidden = false; $("dash").hidden = true;
@@ -157,7 +161,7 @@ function draw(){
   const cards = P.map(p=>p.joueurs.reduce((s,j)=>s+(j.cartes||0),0));
   $("kpis").innerHTML = [
     [P.length.toLocaleString("fr-FR"), "parties"],
-    [Math.round(avg(P.map(p=>p.duree||0))/60)+" min", "durée moyenne"],
+    [mn(avg(P.map(DJ))), "durée moyenne de jeu (sans les pauses)"],
     [f1(avg(P.map(p=>p.tours||0))), "tours par partie"],
     [f1(avg(cards)), "cartes posées par partie"],
     [f1(avg(P.map(p=>p.atolls||0))), "atolls par partie"],
@@ -227,7 +231,7 @@ function draw(){
   $("cend").innerHTML = row("Au 9e vent", nine, P.length, pct(nine, P.length)+" %") + row("Mer vide / tous bloqués", empty, P.length, pct(empty, P.length)+" %", "c")
     + row("Abandons", ALL.filter(p=>p.abandon).length, ALL.length, ALL.filter(p=>p.abandon).length+" sur "+ALL.length)
     + row("Pioche restante", avg(P.map(p=>p.piocheRestante||0)), 70, f1(avg(P.map(p=>p.piocheRestante||0)))+" cartes")
-    + ns.map(k=>{ const d = avg(P.filter(p=>p.n===k).map(p=>p.duree||0))/60; return row("Durée à "+k, d, 40, Math.round(d)+" min"); }).join("");
+    + ns.map(k=>{ const d = avg(P.filter(p=>p.n===k).map(DJ)); return row("Durée à "+k, d/60, 40, mn(d)); }).join("");
 
   const ord = P.filter(p=>p.mode==="ordi");
   const hum = ord.flatMap(p=>p.joueurs.filter(j=>j.humain).map(j=>({...j, n:p.n})));
@@ -238,7 +242,7 @@ function draw(){
   const fmt = p => p.date && p.date.toDate ? p.date.toDate().toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"}) : "";
   $("clast").innerHTML = `<table><tr><th>Date</th><th>Mode</th><th>Joueurs</th><th>Gagnant</th><th>Scores</th><th>Tours</th><th>Durée</th><th>Fin</th></tr>${P.slice(0,50).map(p=>{
     const w = p.joueurs.filter(j=>j.gagnant).map(j=>esc(j.nom)).join(", ") || "–";
-    return `<tr><td>${fmt(p)}</td><td>${esc(p.mode)}</td><td>${p.n}</td><td>${w}</td><td>${p.joueurs.map(j=>esc(j.nom)+" "+j.score).join(" · ")}</td><td>${p.tours}</td><td>${Math.round((p.duree||0)/60)} min</td><td>${esc(p.abandon?"abandon":(p.why||""))}</td></tr>`; }).join("")}</table>`;
+    return `<tr><td>${fmt(p)}</td><td>${esc(p.mode)}</td><td>${p.n}</td><td>${w}</td><td>${p.joueurs.map(j=>esc(j.nom)+" "+j.score).join(" · ")}</td><td>${p.tours}</td><td>${mn(DJ(p))}</td><td>${esc(p.abandon?"abandon":(p.why||""))}</td></tr>`; }).join("")}</table>`;
 }
 }
 </script>

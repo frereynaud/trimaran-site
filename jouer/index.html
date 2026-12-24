@@ -689,6 +689,19 @@ function fxPlay(kind, w){
   setTimeout(()=>d.remove(), dur-300);
   return dur;
 }
+/* temps de jeu effectif : une seconde compte si l'appli est à l'écran et s'il s'est passé quelque chose
+   (geste du joueur, coup d'un adversaire) dans la dernière minute ; les pauses ne comptent pas */
+var ACT = {key:null, s:0, last:Date.now()};
+try { const o = JSON.parse(localStorage.getItem("trimaran-act")||"null"); if (o) { ACT.key = o.key; ACT.s = o.s; } } catch(e){}
+function actPing(){ ACT.last = Date.now(); }
+["pointerdown","keydown"].forEach(ev=>document.addEventListener(ev, actPing, {passive:true}));
+setInterval(()=>{
+  if (!G || G.over || !G.st || document.hidden || Date.now() - ACT.last > 60000) return;
+  if (ACT.key !== G.st.t0){ ACT.key = G.st.t0; ACT.s = 0; }
+  ACT.s++;
+  if (ACT.s % 5 === 0) try { localStorage.setItem("trimaran-act", JSON.stringify({key:ACT.key, s:ACT.s})); } catch(e){}
+}, 1000);
+function actSec(){ return G && G.st && ACT.key === G.st.t0 ? ACT.s : 0; }
 function stOk(){ if (!G.st) G.st = {t0:Date.now(), turns:0, brume:0, recif:0, brumeWinds:0, grains:0};
   G.players.forEach((p,i)=>{ if (!p.st) p.st = {cards:0, passF:0, passV:0, grains:0, hoistTurn:null}; if (p.order==null) p.order = i; }); }
 function place(p, m){
@@ -955,7 +968,7 @@ function renderHand(){
   $("bpass").hidden = !(myTurn && G.phase==="play" && !ui.cell);
   $("bunpass").hidden = !(myTurn && G.phase==="blocked" && G.vpass);
 }
-function render(){
+function render(){ actPing();
   $("iv").textContent = G.captured+"/9";
   $("ip").textContent = G.deck.length;
   renderPlayers(); renderHand(); renderBoard();
@@ -997,6 +1010,7 @@ function fb(){
     try { const r = await au.getRedirectResult(FB.auth); if (r && r.user) await afterGoogle(null); }
     catch(e){ if (e.code === "auth/credential-already-in-use"){ const c = au.GoogleAuthProvider.credentialFromError(e); if (c){ await au.signInWithCredential(FB.auth, c); await afterGoogle(null); } } }
     if (!FB.auth.currentUser) await au.signInAnonymously(FB.auth);
+    await seasonCheck();
     setTimeout(refreshAcct, 0);
     return FB;
   })();
@@ -1204,7 +1218,7 @@ async function recordGame(why){
     for (const k of Object.keys(G.rocks)){ const [a,b] = k.split(",").map(Number); if (around(a,b).filter(c=>G.board[K(c)]).length >= 4) blocked++; }
     const doc = {
       mode: NET.on ? "en ligne" : (G.n===1 ? "solo" : "ordi"), n: G.n, why, abandon: !!G.abandon,
-      duree: Math.round((Date.now() - G.st.t0)/1000), tours: G.st.turns, vents: G.captured, piocheRestante: G.deck.length,
+      duree: Math.round((Date.now() - G.st.t0)/1000), dureeJeu: actSec(), saison: 2, tours: G.st.turns, vents: G.captured, piocheRestante: G.deck.length,
       atolls: G.atolls.length, atollsBrume: G.atolls.filter(a=>a.brume).length,
       brume: G.st.brume, recif: G.st.recif, recifPointsBloques: blocked, ventsParBrume: G.st.brumeWinds, grains: G.st.grains,
       joueurs: G.players.map((p,i)=>{
@@ -1222,6 +1236,17 @@ async function recordGame(why){
     await f.addDoc(f.collection(db, "parties"), doc);
   } catch(e){}
 }
+/* saison 2 : statistiques remises à zéro le 24/12/2026 ; chaque joueur repart de zéro à sa prochaine ouverture */
+const SAISON = 2;
+async function seasonCheck(){
+  try { const {db, f, auth} = FB, ref = f.doc(db, "players", auth.currentUser.uid), cur = (await f.getDoc(ref)).data();
+    if (cur && cur.saison === SAISON) return;
+    const up = {saison: SAISON, updated: f.serverTimestamp()};
+    for (const k of SUMK) up[k] = 0;
+    for (const k of MAXK) up[k] = f.deleteField();
+    await f.setDoc(ref, up, {merge:true});
+  } catch(e){}
+}
 async function openStats(){
   $("ovStats").hidden = false; $("smine").innerHTML = '<p class="sub">Chargement…</p>'; $("srank").innerHTML = "";
   try {
@@ -1234,13 +1259,13 @@ async function openStats(){
       <tr><td>Contre l’ordinateur</td><td></td><td>${N("bots_games")}</td><td>${N("bots_wins")}</td></tr>
       <tr><td>Solitaire</td><td></td><td>${N("solo_games")}</td><td>${N("solo_75")} fois 75+</td></tr></table>
       <p class="sub">${byN ? "En ligne, par nombre de joueurs : "+esc(byN) : "Pas encore de partie en ligne."}${me.solo_best ? " · Record en solitaire : "+me.solo_best+" milles" : ""}</p>`;
-    const q = f.query(f.collection(db, "players"), f.orderBy("online_wins", "desc"), f.limit(20));
-    const rows = (await f.getDocs(q)).docs.map((d,i)=>{ const x = d.data();
+    const q = f.query(f.collection(db, "players"), f.orderBy("online_wins", "desc"), f.limit(200));
+    const rows = (await f.getDocs(q)).docs.filter(d=>d.data().saison===SAISON && d.data().online_games).slice(0,20).map((d,i)=>{ const x = d.data();
       return `<tr class="${d.id===uid?"me":""}"><td>${i+1}</td><td>${esc(x.name||"Skipper")}</td><td>${x.online_games||0}</td><td>${x.online_wins||0}</td></tr>`; });
     $("srank").innerHTML = rows.length ? `<table class="rk"><tr><th>#</th><th>Skipper</th><th>Parties</th><th>Victoires</th></tr>${rows.join("")}</table>` : '<p class="sub">Personne au classement pour l’instant : gagnez une partie en ligne !</p>';
     const cats = [[1,"Seul"],[2,"1 adversaire"],[3,"2 adversaires"],[4,"3 adversaires"],[5,"4 adversaires"],[6,"5 adversaires"]];
-    const tops = await Promise.all(cats.map(([n])=>f.getDocs(f.query(f.collection(db, "players"), f.orderBy("best_n"+n, "desc"), f.limit(1)))
-      .then(r=>r.docs[0] ? {name: r.docs[0].data().name, v: r.docs[0].data()["best_n"+n], me: r.docs[0].id===uid} : null).catch(()=>null)));
+    const tops = await Promise.all(cats.map(([n])=>f.getDocs(f.query(f.collection(db, "players"), f.orderBy("best_n"+n, "desc"), f.limit(50)))
+      .then(r=>{ const d = r.docs.find(x=>x.data().saison===SAISON); return d ? {name: d.data().name, v: d.data()["best_n"+n], me: d.id===uid} : null; }).catch(()=>null)));
     $("sbest").innerHTML = `<table class="rk"><tr><th>Catégorie</th><th></th><th>Mon record</th><th>Record général</th></tr>${cats.map(([n,l],i)=>{
       const t = tops[i], mine = me["best_n"+n];
       return `<tr><td>${l}</td><td></td><td>${mine!=null ? mine+" milles" : "–"}</td><td class="${t&&t.me?"best":""}">${t ? t.v+" milles · "+esc(t.name||"Skipper") : "–"}</td></tr>`; }).join("")}</table>
@@ -1261,7 +1286,8 @@ async function readMine(){ try { const {db, f, auth} = FB; return (await f.getDo
 async function afterGoogle(old){
   if (!old){ try { old = JSON.parse(localStorage.getItem("trimaran-anon") || "null"); } catch(e){} }
   try { localStorage.removeItem("trimaran-anon"); } catch(e){}
-  if (!old) return;
+  await seasonCheck();
+  if (!old || old.saison !== SAISON) return;
   const {db, f, auth} = FB, ref = f.doc(db, "players", auth.currentUser.uid);
   const cur = (await f.getDoc(ref)).data() || {}, up = {updated: f.serverTimestamp()};
   for (const k of SUMK) if (old[k]) up[k] = (cur[k]||0) + old[k];
