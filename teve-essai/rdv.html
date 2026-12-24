@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<title>Votre rendez-vous</title>
+<style>
+:root{--ink:#14163a;--blue:#2340d9;--pale:#e9ecfb;--sun:#ffc93c}
+*{box-sizing:border-box}body{margin:0;background:var(--blue);color:#fff;font:500 18px/1.45 system-ui,sans-serif}
+main{max-width:520px;margin:auto;padding:28px 22px 40px}
+#qui{margin:0;font-weight:700}h1{margin:6px 0 4px;font-size:42px;line-height:1.05;font-weight:900;color:var(--sun);overflow-wrap:anywhere}
+#dit{font-size:20px;font-weight:700;margin:0}
+ol{list-style:none;margin:28px 0;padding:0}li{padding:14px 0 14px 40px;position:relative;opacity:.6;border-bottom:2px solid #3b5bf5}
+li::before{content:"";position:absolute;left:4px;top:18px;width:18px;height:18px;border-radius:50%;border:3px solid #fff}
+li.fait{opacity:1}li.fait::before{background:#fff}li.la{opacity:1;font-weight:800}li.la::before{background:var(--sun);border-color:var(--sun)}
+.carte{background:#fff;color:var(--ink);border-radius:24px;padding:18px 20px}.carte p{margin:4px 0}
+.note{font-size:15px;color:#dfe4ff}
+</style></head><body><main>
+<p id="qui"></p><h1 id="titre" role="status">Un instant…</h1><p id="dit"></p>
+<ol id="etapes" hidden><li>Rendez-vous prévu</li><li>En route</li><li>Arrive</li><li>Sur place</li></ol>
+<div class="carte" id="lieu" hidden><p id="quand" style="font-weight:800"></p><p id="adr"></p></div>
+<p class="note" id="maj"></p>
+<p class="note">Page mise à jour toute seule par Té Vé ! La position exacte de votre interlocuteur ne vous est pas montrée.</p>
+</main>
+<script>
+'use strict';
+// Page du client : lit une fiche chiffrée avec le code contenu dans le lien (la partie après # n'est jamais envoyée au serveur web).
+const FB = Object.assign({ cle: 'AIzaSyA3DMdiYuRcSKTjMfSXEYCiTZjfo2FQ4iw', base: 'https://teve-appli-default-rtdb.europe-west1.firebasedatabase.app', comptes: 'https://identitytoolkit.googleapis.com', jetons: 'https://securetoken.googleapis.com', suite: '' }, self.FB_TEST);
+const $ = (id) => document.getElementById(id), deB64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+const h = (t) => new Date(t).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }).replace(':', '\u00a0h\u00a0');
+const jour = (t) => new Date(t).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+const code = decodeURIComponent(location.hash.slice(1)).toUpperCase().replace(/[^A-Z0-9]/g, '');
+let g = null, jeton = null, info = null, vu = 0, n = 0;
+async function deriver() {
+  const e = new TextEncoder(), k = await crypto.subtle.importKey('raw', e.encode(code), 'PBKDF2', false, ['deriveBits']);
+  const b = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: e.encode('teve-groupe-v1'), iterations: 200000 }, k, 384);
+  return { id: [...new Uint8Array(b, 0, 16)].map((x) => x.toString(16).padStart(2, '0')).join(''), cle: await crypto.subtle.importKey('raw', b.slice(16), 'AES-GCM', false, ['decrypt']) };
+}
+async function lire(qui, s) {
+  const [iv, c] = s.split('.');
+  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: deB64(iv), additionalData: new TextEncoder().encode(g.id + qui) }, g.cle, deB64(c))));
+}
+async function envoi(url, o) { const r = await fetch(url, o); if (!r.ok) throw new Error(r.status); return r.json(); }
+async function auth() {
+  if (jeton && Date.now() < jeton.fin) return jeton.id;
+  let c = null; try { c = localStorage.getItem('teve-rdv'); } catch { /* stockage refusé */ }
+  let id;
+  if (c) try { id = (await envoi(`${FB.jetons}/v1/token?key=${FB.cle}`, { method: 'POST', body: new URLSearchParams({ grant_type: 'refresh_token', refresh_token: c }) })).id_token; } catch { /* compte périmé */ }
+  if (!id) {
+    const r = await envoi(`${FB.comptes}/v1/accounts:signUp?key=${FB.cle}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"returnSecureToken":true}' });
+    id = r.idToken; try { localStorage.setItem('teve-rdv', r.refreshToken); } catch { /* idem */ }
+  }
+  jeton = { id, fin: Date.now() + 50 * 60e3 }; return id;
+}
+function dire(titre, dit) { $('titre').textContent = titre; $('dit').textContent = dit || ''; }
+function montrer(m) {
+  $('qui').textContent = info.nom; $('etapes').hidden = $('lieu').hidden = false;
+  $('quand').textContent = `${jour(info.j)} à ${h(info.j)}`; $('adr').textContent = info.adr;
+  const s = m?.s || 0;
+  [...$('etapes').children].forEach((x, i) => { x.className = s >= 4 || i < s ? 'fait' : i === s ? 'la' : ''; });
+  if (s === 4) { dire('Rendez-vous terminé', 'Merci et à bientôt.'); $('maj').textContent = ''; return; }
+  if (s === 3) dire('Arrivé sur place', '');
+  else if (s === 2) dire('Arrive dans quelques minutes', m.e ? `Vers ${h(m.e)}` : '');
+  else if (s === 1) dire(m.e ? `Arrivée vers ${h(m.e)}` : 'En route', 'Votre interlocuteur est en route.');
+  else if (m?.r) dire(`${m.r} min de retard`, `Arrivée prévue vers ${h(info.j + m.r * 60e3)}`);
+  else dire(`Prévu à ${h(info.j)}`, jour(info.j));
+  if (vu) { const min = Math.round((Date.now() - vu) / 60e3); $('maj').textContent = s && min > 5 ? `Dernière nouvelle il y a ${min} min.` : ''; }
+}
+async function tour() {
+  try {
+    if (code.length !== 12) { dire('Lien incomplet', 'Ouvrez le lien reçu par message, en entier.'); return; }
+    g = g || await deriver();
+    const t = await envoi(`${FB.base}/groupes/${g.id}.json?auth=${await auth()}${FB.suite}`);
+    if (!t || !t.info) { $('etapes').hidden = true; dire('Rendez-vous clos', 'Ce rendez-vous est terminé ou a été annulé.'); return; }
+    info = await lire('info', t.info.c);
+    if (info.genre !== 'pro') { info = null; dire('Lien inconnu', 'Ce lien n\'est pas celui d\'un rendez-vous.'); return; }
+    const m = t.m?.[t.info.u]; // seule la fiche du professionnel qui a créé le rendez-vous compte
+    vu = m ? m.t : 0; const e = m ? await lire(t.info.u, m.c) : null;
+    montrer(e); n = 0;
+    if (e?.s !== 4) setTimeout(tour, FB.rythme || (e?.s ? 30e3 : 120e3));
+  } catch (e) {
+    if (!info) dire('Pas de réponse', 'Vérifiez votre connexion, je réessaie.');
+    else $('maj').textContent = 'Connexion coupée, je réessaie.';
+    setTimeout(tour, Math.min(300e3, 10e3 * 2 ** n++));
+  }
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && info) location.reload(); });
+tour();
+</script></body></html>
