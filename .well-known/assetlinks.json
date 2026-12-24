@@ -1,10 +1,15 @@
-[{
-  "relation": ["delegate_permission/common.handle_all_urls"],
-  "target": {
-    "namespace": "android_app",
-    "package_name": "fr.regatedesatolls.trimaran",
-    "sha256_cert_fingerprints": [
-      "98:8C:C4:EB:FB:A5:36:A9:DA:A6:D1:A0:D0:6E:D7:79:5E:44:2C:B0:FF:EF:2D:1F:3E:EC:7D:A9:CE:34:86:AF"
-    ]
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "fr.regatedesatolls.trimaran",
+      "sha256_cert_fingerprints": [
+        "98:8C:C4:EB:FB:A5:36:A9:DA:A6:D1:A0:D0:6E:D7:79:5E:44:2C:B0:FF:EF:2D:1F:3E:EC:7D:A9:CE:34:86:AF",
+        "C3:14:2B:79:51:D6:8A:58:A7:5C:41:F5:A4:9F:24:56:09:89:29:F3:03:7D:82:B1:0B:8D:06:1C:F7:F9:28:1D"
+      ]
+    }
   }
-}]
+]
