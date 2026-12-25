@@ -126,6 +126,7 @@ nav a:hover{background:#ffffff1a}
       <div class="specials"><img src="img/danger-brume.png" alt="Carte Brume"><img src="img/voilier-gop.png" alt="Carte voilier aux pointes vert, orange et violet"></div>
     </div>
     <div class="docs">
+      <a class="doc" href="regles/"><span><b>Règle complète en ligne</b><small>Dans votre langue</small></span><span class="go">Lire</span></a>
       <a class="doc" href="docs/trimaran-regles.pdf"><span><b>Livret de règles</b><small>PDF, 4 pages A4</small></span><span class="go">Télécharger</span></a>
       <a class="doc" href="docs/trimaran-depliant.pdf"><span><b>Dépliant illustré</b><small>PDF, les règles pas à pas</small></span><span class="go">Télécharger</span></a>
       <a class="doc" href="docs/trimaran-feuille-de-score.pdf"><span><b>Feuille de score</b><small>PDF à imprimer</small></span><span class="go">Télécharger</span></a>
@@ -245,23 +246,24 @@ footer details{max-width:46em}footer summary{cursor:pointer;color:#fff;font-weig
     e.preventDefault();
     const prenom = f.prenom.value.trim(), email = f.email.value.trim();
     if (f.site.value) return;
-    if (!prenom) return say("Indiquez votre prénom.");
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return say("Cette adresse e-mail ne semble pas valide.");
-    if (!document.getElementById("fok").checked) return say("Cochez la case d’accord pour vous inscrire.");
-    btn.disabled = true; say("Envoi en cours…", true);
+    if (!prenom) return say(T("Indiquez votre prénom."));
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return say(T("Cette adresse e-mail ne semble pas valide."));
+    if (!document.getElementById("fok").checked) return say(T("Cochez la case d’accord pour vous inscrire."));
+    btn.disabled = true; say(T("Envoi en cours…"), true);
     try {
       const { firebaseConfig } = await import("./firebase-config.js");
       const { initializeApp } = await import("https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js");
       const { getFirestore, collection, addDoc, serverTimestamp } = await import("https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js");
       const db = getFirestore(initializeApp(firebaseConfig));
       await addDoc(collection(db, "intentions"), { prenom, email, version: f.version.value, quantite: f.quantite.value, consentement: true, date: serverTimestamp() });
-      f.reset(); say("Merci " + prenom + " ! Vous serez prévenu·e à l’ouverture de la prévente.", true);
+      f.reset(); say(T("Merci {name} ! Vous serez prévenu·e à l’ouverture de la prévente.",{name:prenom}), true);
     } catch (err) {
-      say("L’inscription n’a pas pu être envoyée. Réessayez plus tard, ou écrivez à frederic.reynaud@gmail.com.");
+      say(T("L’inscription n’a pas pu être envoyée. Réessayez plus tard, ou écrivez à frederic.reynaud@gmail.com."));
     } finally { btn.disabled = false; }
   });
 }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+<script src="i18n.js"></script>
 </body>
 </html>

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Règle du jeu – Trimaran, la régate des atolls</title>
+<meta name="description" content="La règle complète du jeu de cartes Trimaran – La régate des atolls, en ligne et dans votre langue.">
+<link rel="canonical" href="https://regate-des-atolls.fr/regles/">
+<link rel="icon" type="image/png" href="../jouer/icons/favicon-64.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--navy:#0b2545;--paper:light-dark(#ffffff,#0f1d31);--ink:light-dark(#10213a,#eef3f8);--soft:light-dark(#4b5a70,#b8c6d8);--coral:#ff6b3d;--line:light-dark(#e3d8c4,#27405f);--tint:light-dark(#f6efe2,#14263f)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.65 Poppins,system-ui,sans-serif}
+header{background:var(--navy);color:#fff}
+header .w{display:flex;align-items:center;gap:16px;min-height:64px}
+.logo{font:26px Anton,Impact,sans-serif;letter-spacing:1px;text-decoration:none;color:#fff}
+.w{max-width:760px;margin:0 auto;padding:0 20px}
+main{padding:36px 0 64px}
+h1,h2{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.5px;line-height:1.1}
+h1{font-size:clamp(34px,6vw,48px);margin:0 0 .3em}
+h2{font-size:26px;margin:1.6em 0 .4em}
+p,li{max-width:65ch}
+.lead{color:var(--soft);font-size:18px}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:15px}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--tint)}
+.scroll{overflow-x:auto}
+a{color:inherit}
+a:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+footer{border-top:1px solid var(--line);padding:20px 0;color:var(--soft);font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chip{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;padding:4px 12px 4px 6px;font-size:15px}
+.chip i{width:20px;height:20px;border-radius:50%;display:inline-block;border:1px solid #0003}
+ol.steps li,ul li{margin:.3em 0}
+.box{background:var(--tint);border-radius:14px;padding:12px 16px;margin:14px 0}
+.box h3{margin:0 0 .3em;font-family:Anton,Impact,sans-serif;font-weight:400;font-size:20px}
+.dangers{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.meta{display:flex;gap:18px;flex-wrap:wrap;color:var(--soft);font-weight:600}
+</style>
+</head>
+<body>
+<header><div class="w"><a class="logo" href="../">TRIMARAN</a></div></header>
+<main class="w">
+  <h1>Règle du jeu</h1>
+  <p class="lead">Trimaran – La régate des atolls · un jeu de Frédéric Reynaud</p>
+  <p class="meta"><span>2 à 6 joueurs</span><span>8 ans et +</span><span>30 minutes</span><span>96 cartes triangulaires</span></p>
+
+  <h2>Bienvenue à bord</h2>
+  <p>Six équipages s’affrontent sur un archipel qui se construit carte après carte. Chaque skipper navigue sous un pavillon secret. Votre mission : faire naître des atolls de votre couleur sans trahir qui vous êtes, et capturer au passage les meilleurs vents pour filer plus vite que les autres.</p>
+
+  <h2>Le matériel · 96 cartes</h2>
+  <ul>
+    <li><b>Voiliers</b> : 40 trimarans, 30 catamarans et 6 monocoques (les pavillons).</li>
+    <li><b>Dangers</b> : 3 Brumes (gris clair), 3 Grains (gris foncé) et 1 Récif (noir).</li>
+    <li><b>Vents</b> : 13 cartes numérotées de 0 à 12.</li>
+  </ul>
+  <p>Chaque carte voilier a un cœur couleur sable et trois coins colorés. Les six couleurs sont les six pavillons de la régate ; chacune porte son propre motif, ce qui permet aussi de les reconnaître sans distinguer les couleurs :</p>
+  <div class="chips">
+    <span class="chip"><i style="background:#00D8F0"></i><span>Lagon · rides d’eau</span></span>
+    <span class="chip"><i style="background:#EE1C25"></i><span>Corail · écailles</span></span>
+    <span class="chip"><i style="background:#FFD400"></i><span>Soleil · rayons</span></span>
+    <span class="chip"><i style="background:#FF7F00"></i><span>Bouée · rayures</span></span>
+    <span class="chip"><i style="background:#19C93A"></i><span>Algue · vagues</span></span>
+    <span class="chip"><i style="background:#8A1FF0"></i><span>Oursin · points</span></span>
+  </div>
+  <p>Les 76 voiliers forment toutes les combinaisons possibles : aucune carte n’a de jumelle. Les cartes numérotées de 0 à 12 sont les Vents, du calme plat (force 0) à l’ouragan (force 12), comme sur l’échelle de Beaufort. Le 6 et le 9 sont soulignés pour ne pas les confondre.</p>
+
+  <h2>But du jeu</h2>
+  <p>Avoir le plus de milles nautiques (les points) à l’arrivée. On en gagne de deux façons : en capturant des vents (la force de la carte) et grâce aux atolls de sa couleur (7 milles chacun), révélés seulement à la fin.</p>
+
+  <h2>Mise en place</h2>
+  <ol class="steps">
+    <li><b>Les pavillons.</b> Mélangez les 6 monocoques faces cachées et donnez-en un à chaque joueur. C’est votre pavillon secret : regardez-le, puis gardez-le caché devant vous. Rangez les monocoques restants dans la boîte sans les regarder. À 2 joueurs, chacun prend 2 pavillons (un seul pourra être hissé).</li>
+    <li><b>La météo.</b> Mélangez les 13 cartes Vent et formez une pile face cachée. Seules 9 sortiront pendant la partie : l’ouragan viendra-t-il ?</li>
+    <li><b>Le phare.</b> Mélangez les 70 trimarans et catamarans. Retournez la première carte au centre de la table : c’est le Phare, le point de départ de l’archipel.</li>
+    <li><b>Les équipages.</b> Le joueur qui a navigué le plus récemment distribue : 4 cartes à chaque joueur, et 3 seulement à lui-même. Glissez ensuite les 7 Dangers dans la pioche et mélangez-la : c’est la Mer.</li>
+    <li>Le joueur à gauche du donneur commence. On joue dans le sens des aiguilles d’une montre. Le donneur reçoit sa 4e carte du premier joueur, qui la lui donne après avoir joué : ainsi, chacun commence son premier tour avec 4 cartes.</li>
+  </ol>
+
+  <h2>Votre tour : mouiller une carte</h2>
+  <p>À votre tour : 1 · posez une carte de votre main contre l’archipel ; 2 · donnez une carte au joueur à votre droite ; 3 · complétez votre main à 3 cartes en piochant dans la Mer.</p>
+  <div class="box"><h3>La règle du mouillage</h3><ul>
+    <li>La carte posée touche au moins une carte déjà en jeu, côté contre côté, en suivant la grille de triangles.</li>
+    <li>Sur au moins un des côtés en contact, les deux pointes sont de la même couleur que celles de la voisine. Les autres pointes sont libres.</li>
+    <li>On peut tourner sa carte dans tous les sens, mais jamais la retourner.</li>
+  </ul></div>
+
+  <h2>Donner une carte</h2>
+  <p>Après avoir posé, donnez une carte de votre main au joueur à votre droite, celui qui vient de jouer : il aura tout le tour pour y réfléchir et commencera le sien avec 4 cartes. Vous pouvez donner n’importe quelle carte, même la Brume ou le Récif. Mais attention : ce que vous donnez trahit ce que vous gardez… À l’inverse, offrir une carte de votre couleur peut brouiller les pistes.</p>
+
+  <h2>Encalminé ?</h2>
+  <p>Si vous ne pouvez poser aucune carte, donnez d’abord une carte au joueur à votre droite, comme d’habitude, pour qu’il ne soit pas pénalisé. Glissez ensuite les 3 cartes restantes sous la pioche, sans les montrer, et piochez-en 3 autres. Si la pioche est vide, donnez une carte et passez. Avoir la Brume ou le Récif en main, c’est ne jamais être encalminé : ils se posent partout.</p>
+  <p>Passer exprès pour garder la carte qui fermera un atoll ne sert donc à rien : elle repartirait sous la pioche.</p>
+
+  <h2>Les atolls</h2>
+  <p>Un atoll : six cartes entourent complètement une pointe et leurs six coins sont de la même couleur. Celui qui pose la 6e carte capture le vent ; le joueur dont le pavillon a cette couleur marquera cet atoll à la fin. Six couleurs mélangées : pas d’atoll.</p>
+  <p>Quand vous fermez un atoll, retournez la carte du dessus de la météo et gardez-la face visible devant vous : vous avez capturé ce vent. Une pose peut fermer deux atolls d’un coup : prenez alors deux vents.</p>
+  <div class="box"><h3>Le coup du skipper</h3><p>Fermer un atoll vous rapporte le vent, mais l’atoll lui-même rapportera 7 milles au propriétaire secret de sa couleur… qui n’est peut-être pas vous. Faut-il offrir un atoll à un rival pour attraper un vent de force 8 ? Et si vous fermez toujours des atolls jaunes, les autres finiront par deviner votre pavillon.</p></div>
+
+  <h2>Hisser les couleurs</h2>
+  <p>Une fois par partie, au lieu de jouer une carte de votre main, vous pouvez poser votre pavillon. Il doit toucher au moins un côté dont les deux pointes sont de sa couleur. Tout le monde connaît alors votre couleur. Donnez ensuite une carte et complétez votre main comme d’habitude. C’est le coup idéal pour fermer un atoll à votre couleur… à condition que les autres ne vous le coulent pas ensuite. À 2 joueurs, un seul de vos deux pavillons peut être hissé.</p>
+
+  <h2>Gros temps : les dangers</h2>
+  <p>Quand vous piochez un Danger, montrez-le à tous.</p>
+  <div class="dangers">
+    <div class="box"><h3>Brume · gris clair</h3><p>Gardez-la en main. C’est un joker qui se pose partout (il doit toucher un côté). Ses coins comptent comme n’importe quelle couleur, pendant toute la partie : on peut toujours s’assortir contre elle, et elle compte pour la couleur d’un atoll.</p></div>
+    <div class="box"><h3>Grain · gris foncé</h3><p>À jouer tout de suite. Tous les joueurs passent toute leur main au voisin de gauche. Le Grain est retiré du jeu, sans être remplacé : celui qui l’a pioché ne pioche pas d’autre carte. Puis le joueur suivant pioche une carte et passe son tour.</p></div>
+    <div class="box"><h3>Récif · noir</h3><p>Gardez-le en main. Il se pose en ignorant la règle des couleurs (il doit quand même toucher un côté). Ses côtés ne comptent jamais comme assortis : une carte posée contre lui doit s’assortir avec une autre voisine, s’il y en a une ; sinon, elle se pose librement. Aucun atoll ne pourra se former à ses pointes.</p></div>
+  </div>
+
+  <h2>L’arrivée</h2>
+  <p>La régate s’arrête dès que le 9e vent est capturé, ou quand la Mer est vide et que tous les joueurs passent à la suite.</p>
+
+  <h2>Décompte des milles</h2>
+  <ul>
+    <li>Chaque carte Vent capturée rapporte sa force (de 0 à 12 milles).</li>
+    <li>Révélez vos pavillons. Chaque atoll de votre couleur sur la table rapporte 7 milles, peu importe qui l’a fermé.</li>
+    <li>Les atolls des pavillons restés dans la boîte ne rapportent rien à personne.</li>
+  </ul>
+  <p>Le plus de milles l’emporte. En cas d’égalité, victoire au skipper qui a le plus d’atolls de sa couleur.</p>
+
+  <h2>Variantes</h2>
+  <ul>
+    <li><b>Mer d’huile</b> (famille, dès 6 ans) : sans pavillons. Chaque atoll rapporte directement 7 milles à celui qui le ferme, plus le vent.</li>
+    <li><b>Course au large</b> (experts) : main de 4 cartes au lieu de 3 (on distribue 5 cartes, et 4 au donneur).</li>
+    <li><b>Partie rapide</b> : la régate s’arrête dès le 8e vent capturé.</li>
+    <li><b>Solitaire</b> : un pavillon, main de 4 cartes, sans don. Capturez les 9 vents avant que la Mer soit vide. Score = milles des vents + 7 par atoll de votre couleur. Visez 75 !</li>
+  </ul>
+
+  <div class="box"><h3>Aide-mémoire</h3><p>1 · Mouiller une carte (au moins un côté assorti) ou hisser son pavillon (1 fois) · 2 · Atoll fermé = un vent · 3 · Donner une carte à droite · 4 · Repiocher jusqu’à 3 · Encalminé = on donne une carte, puis les 3 autres sous la pioche · Fin : 9e vent. Vent = sa force (0 à 12) · Atoll de son pavillon = 7.</p></div>
+
+  <p><a href="../jouer/">Jouer en ligne</a> · <a href="../">Le site du jeu</a></p>
+</main>
+<footer><div class="w">© 2026 Frédéric Reynaud · <a href="../">Trimaran – La régate des atolls</a></div></footer>
+<script src="../i18n.js"></script>
+</body>
+</html>
