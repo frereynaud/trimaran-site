@@ -70,7 +70,7 @@ td.mail{white-space:normal;word-break:break-all}
     <p class="note">Les fiches de test se suppriment dans la console Firebase (Firestore Database, collection « intentions »).</p></section>
   </div>
   <div id="dash" hidden>
-    <p class="note">Statistiques remises à zéro le 25 décembre 2026 (nouveau barème des vents : 4 à 10 milles). La durée compte seulement le temps de jeu effectif : appli à l’écran et un geste ou un coup dans la dernière minute.</p>
+    <p class="note">Statistiques remises à zéro le 25 décembre 2026 (nouveau barème : vents de 4 à 10 milles, atoll de son pavillon 8 milles). La durée compte seulement le temps de jeu effectif : appli à l’écran et un geste ou un coup dans la dernière minute.</p>
     <div class="kpis" id="kpis"></div>
     <div class="grid">
       <section class="card"><h2>Parties par mode et par nombre de joueurs</h2><div id="cmode"></div><div id="cn" style="margin-top:12px"></div></section>
@@ -184,7 +184,7 @@ function draw(){
     ${row("Autres joueurs", avg(lose.map(j=>j.score)), 120, f1(avg(lose.map(j=>j.score)))+" m", "c")}
     ${row("Écart 1er – 2e", avg(gaps), 120, f1(avg(gaps))+" m")}
     ${row("Vents capturés", avg(multi.map(j=>j.vents||0)), 9, f1(avg(multi.map(j=>j.vents||0)))+" / joueur")}
-    ${P.some(p=>p.n===1) ? row("Solitaire : 85+", P.filter(p=>p.n===1 && p.joueurs[0].score>=85).length, P.filter(p=>p.n===1).length, pct(P.filter(p=>p.n===1 && p.joueurs[0].score>=85).length, P.filter(p=>p.n===1).length)+" %") : ""}
+    ${P.some(p=>p.n===1) ? row("Solitaire : 90+", P.filter(p=>p.n===1 && p.joueurs[0].score>=90).length, P.filter(p=>p.n===1).length, pct(P.filter(p=>p.n===1 && p.joueurs[0].score>=90).length, P.filter(p=>p.n===1).length)+" %") : ""}
     <p class="note">Les parties en solitaire ne comptent pas dans les moyennes par joueur.</p>`;
 
   const ns = [...new Set(P.filter(p=>p.n>1).map(p=>p.n))].sort();

@@ -24,6 +24,7 @@ h2{font-size:26px;margin:1.6em 0 .4em}
 p,li{max-width:65ch}
 .lead{color:var(--soft);font-size:18px}
 table{border-collapse:collapse;width:100%;margin:12px 0;font-size:15px}
+.bareme caption{font-weight:700;text-align:start;margin-bottom:6px}.bareme th,.bareme td{border:1px solid var(--line);padding:6px 4px;text-align:center}.bareme th{background:var(--tint);text-align:start}
 th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
 th{background:var(--tint)}
 .scroll{overflow-x:auto}
@@ -68,7 +69,7 @@ ol.steps li,ul li{margin:.3em 0}
   <p>Les 76 voiliers forment toutes les combinaisons possibles : aucune carte n’a de jumelle. Les cartes numérotées de 0 à 12 sont les Vents, du calme plat (force 0) à l’ouragan (force 12), comme sur l’échelle de Beaufort. Le 6 et le 9 sont soulignés pour ne pas les confondre.</p>
 
   <h2>But du jeu</h2>
-  <p>Avoir le plus de milles nautiques (les points) à l’arrivée. On en gagne de deux façons : en capturant des vents (la force de la carte) et grâce aux atolls de sa couleur (7 milles chacun), révélés seulement à la fin.</p>
+  <p>Avoir le plus de milles nautiques (les points) à l’arrivée. On en gagne de deux façons : en capturant des vents (de 4 à 10 milles selon la force de la carte) et grâce aux atolls de sa couleur (8 milles chacun), révélés seulement à la fin.</p>
 
   <h2>Mise en place</h2>
   <ol class="steps">
@@ -97,7 +98,7 @@ ol.steps li,ul li{margin:.3em 0}
   <h2>Les atolls</h2>
   <p>Un atoll : six cartes entourent complètement une pointe et leurs six coins sont de la même couleur. Celui qui pose la 6e carte capture le vent ; le joueur dont le pavillon a cette couleur marquera cet atoll à la fin. Six couleurs mélangées : pas d’atoll.</p>
   <p>Quand vous fermez un atoll, retournez la carte du dessus de la météo et gardez-la face visible devant vous : vous avez capturé ce vent. Une pose peut fermer deux atolls d’un coup : prenez alors deux vents.</p>
-  <div class="box"><h3>Le coup du skipper</h3><p>Fermer un atoll vous rapporte le vent, mais l’atoll lui-même rapportera 7 milles au propriétaire secret de sa couleur… qui n’est peut-être pas vous. Faut-il offrir un atoll à un rival pour attraper un vent de force 8 ? Et si vous fermez toujours des atolls jaunes, les autres finiront par deviner votre pavillon.</p></div>
+  <div class="box"><h3>Le coup du skipper</h3><p>Fermer un atoll vous rapporte le vent, mais l’atoll lui-même rapportera 8 milles au propriétaire secret de sa couleur… qui n’est peut-être pas vous. Faut-il offrir un atoll à un rival pour attraper un vent de force 8 ? Et si vous fermez toujours des atolls jaunes, les autres finiront par deviner votre pavillon.</p></div>
 
   <h2>Hisser les couleurs</h2>
   <p>Une fois par partie, au lieu de jouer une carte de votre main, vous pouvez poser votre pavillon. Il doit toucher au moins un côté dont les deux pointes sont de sa couleur. Tout le monde connaît alors votre couleur. Donnez ensuite une carte et complétez votre main comme d’habitude. C’est le coup idéal pour fermer un atoll à votre couleur… à condition que les autres ne vous le coulent pas ensuite. À 2 joueurs, un seul de vos deux pavillons peut être hissé.</p>
@@ -115,21 +116,26 @@ ol.steps li,ul li{margin:.3em 0}
 
   <h2>Décompte des milles</h2>
   <ul>
-    <li>Chaque carte Vent capturée rapporte sa force (de 0 à 12 milles).</li>
-    <li>Révélez vos pavillons. Chaque atoll de votre couleur sur la table rapporte 7 milles, peu importe qui l’a fermé.</li>
+    <li>Chaque carte Vent capturée rapporte des milles selon sa force : 4 milles pour le calme plat, jusqu’à 10 milles pour l’ouragan (voir le tableau).</li>
+    <li>Révélez vos pavillons. Chaque atoll de votre couleur sur la table rapporte 8 milles, peu importe qui l’a fermé.</li>
     <li>Les atolls des pavillons restés dans la boîte ne rapportent rien à personne.</li>
   </ul>
+  <table class="bareme" aria-label="Barème des vents">
+    <caption>Barème des vents</caption>
+    <tr><th scope="row">Force</th><td>0</td><td>1 – 2</td><td>3 – 4</td><td>5 – 6</td><td>7 – 8</td><td>9 – 10</td><td>11 – 12</td></tr>
+    <tr><th scope="row">Milles</th><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td><td>10</td></tr>
+  </table>
   <p>Le plus de milles l’emporte. En cas d’égalité, victoire au skipper qui a le plus d’atolls de sa couleur.</p>
 
   <h2>Variantes</h2>
   <ul>
-    <li><b>Mer d’huile</b> (famille, dès 6 ans) : sans pavillons. Chaque atoll rapporte directement 7 milles à celui qui le ferme, plus le vent.</li>
+    <li><b>Mer d’huile</b> (famille, dès 6 ans) : sans pavillons. Chaque atoll rapporte directement 8 milles à celui qui le ferme, plus le vent.</li>
     <li><b>Course au large</b> (experts) : main de 4 cartes au lieu de 3 (on distribue 5 cartes, et 4 au donneur).</li>
     <li><b>Partie rapide</b> : la régate s’arrête dès le 8e vent capturé.</li>
-    <li><b>Solitaire</b> : un pavillon, main de 4 cartes, sans don. Capturez les 9 vents avant que la Mer soit vide. Score = milles des vents + 7 par atoll de votre couleur. Visez 75 !</li>
+    <li><b>Solitaire</b> : un pavillon, main de 4 cartes, sans don. Capturez les 9 vents avant que la Mer soit vide. Score = milles des vents + 8 par atoll de votre couleur. Visez 90 !</li>
   </ul>
 
-  <div class="box"><h3>Aide-mémoire</h3><p>1 · Mouiller une carte (au moins un côté assorti) ou hisser son pavillon (1 fois) · 2 · Atoll fermé = un vent · 3 · Donner une carte à droite · 4 · Repiocher jusqu’à 3 · Encalminé = on donne une carte, puis les 3 autres sous la pioche · Fin : 9e vent. Vent = sa force (0 à 12) · Atoll de son pavillon = 7.</p></div>
+  <div class="box"><h3>Aide-mémoire</h3><p>1 · Mouiller une carte (au moins un côté assorti) ou hisser son pavillon (1 fois) · 2 · Atoll fermé = un vent · 3 · Donner une carte à droite · 4 · Repiocher jusqu’à 3 · Encalminé = on donne une carte, puis les 3 autres sous la pioche · Fin : 9e vent. Vent = 4 à 10 milles selon sa force · Atoll de son pavillon = 8.</p></div>
 
   <p><a href="../jouer/">Jouer en ligne</a> · <a href="../">Le site du jeu</a></p>
 </main>
