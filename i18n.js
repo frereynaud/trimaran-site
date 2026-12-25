@@ -45,7 +45,7 @@
   function start(){
     selector();
     if (LANG === "fr") return;
-    fetch("/i18n/" + LANG + ".json").then(function(r){ return r.json(); }).then(function(d){ DICT = d; apply(); }).catch(function(){});
+    var go = function(L, last){ fetch("/i18n/" + L + ".json").then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(d){ DICT = d; apply(); }).catch(function(){ if(!last) go("en", true); }); }; go(LANG, LANG === "en");
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 })();
