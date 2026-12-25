@@ -746,7 +746,7 @@ function place(p, m){
   const pl = G.players[p];
   let card;
   if (m.src==="h") card = pl.hand.splice(m.i,1)[0];
-  else { card = {t:"v", c:[pl.flags[m.i],pl.flags[m.i],pl.flags[m.i]], flag:true}; pl.hoisted = true; pl.revealed = true;
+  else { card = {t:"v", c:[pl.flags[m.i],pl.flags[m.i],pl.flags[m.i]], flag:true}; pl.hoisted = true; pl.shown = pl.flags[m.i]; if (pl.flags.length === 1) pl.revealed = true;
          log(VL(pl,"Vous hissez vos couleurs : pavillon {c_col} !","{name} hisse ses couleurs : pavillon {c_col} !",{c_col:pl.flags[m.i]})); toast(pl.human?T("Vous hissez le pavillon {c_col}",{c_col:pl.flags[m.i]}):"⚑ "+T("{name} hisse le pavillon {c_col}",{name:pl.name,c_col:pl.flags[m.i]})); fx("flag", {col:pl.flags[m.i], name:pl.name, human:pl.human}); }
   G.board[m.key] = {card, r:m.r};
   G.last = m.key;
@@ -850,7 +850,7 @@ function botEval(p, m){
   delete G.board[m.key];
   for (const at of closed){
     sc += 10 + (own.includes(at.col) ? 8 : -3);
-    if (!own.includes(at.col) && G.players.some((q,i)=>i!==p && q.revealed && q.flags.includes(at.col))) sc -= 6;
+    if (!own.includes(at.col) && G.players.some((q,i)=>i!==p && (q.revealed ? q.flags.includes(at.col) : q.shown === at.col))) sc -= 6;
   }
   vs.forEach((v,k)=>{
     const c = cardCol(card,k,m.r);
@@ -968,8 +968,10 @@ function renderPlayers(){
   const sc = scores();
   $("players").classList.toggle("many", G.n>=5);
   $("players").innerHTML = G.players.map((p,i)=>{
-    const fl = (p.human || p.revealed) ? p.flags.map(f=>`<span class="fl" style="background:${COL[f]}" title="${T(NOM[f])}"></span>`).join("") : `<span class="fl">?</span>`;
-    const cn = (p.human || p.revealed) ? ` <span class="cn${p.human?" me":""}">${p.flags.map(f=>T(NOM[f])).join(" · ")}</span>` : "";
+    /* à 2 joueurs, hisser un pavillon ne dévoile que celui-là : l'autre reste secret jusqu'à l'arrivée */
+    const vis = (p.human || p.revealed) ? p.flags : (p.shown ? [p.shown] : []);
+    const fl = vis.length ? vis.map(f=>`<span class="fl" style="background:${COL[f]}" title="${T(NOM[f])}"></span>`).join("") + (vis.length < p.flags.length ? `<span class="fl">?</span>` : "") : `<span class="fl">?</span>`;
+    const cn = vis.length ? ` <span class="cn${p.human?" me":""}">${vis.map(f=>T(NOM[f])).join(" · ")}${vis.length < p.flags.length ? " · ?" : ""}</span>` : "";
     return `<div class="pl ${i===G.turn&&!G.over?"on":""}"><div class="nm">${fl}${p.human?T("Vous"):p.name}${p.left?" "+T("(parti)"):""}${cn}</div>
       <div class="ws">${T(p.hand.length>1?"{n} cartes":"{n} carte",{n:p.hand.length})}</div><div class="ws">${T("Vents :")} <b>${sc[i].w}</b></div></div>`;
   }).join("");
