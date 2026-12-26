@@ -394,7 +394,7 @@ function newGame(nOpp){
     flags: monos.slice(i*k,(i+1)*k).map(m=>m[0]), hand:[], winds:[], hoisted:false, revealed:false});
   const phare = others.findIndex(c=>new Set(c.c).size===3);
   const ph = others.splice(phare,1)[0];
-  const dealer = n-1;
+  const dealer = Math.floor(Math.random() * n); // donneur tiré au sort : le joueur à sa gauche commence
   players.forEach((p,i)=>{ const m = (n===1 || i!==dealer) ? 4 : 3; for (let j=0;j<m;j++) p.hand.push(others.pop()); });
   const deck = shuffle(others.concat([{t:"B"},{t:"B"},{t:"B"},{t:"G"},{t:"G"},{t:"G"},{t:"R"}]));
   G = {n, players, deck, winds: shuffle([...Array(13).keys()]), captured:0,
