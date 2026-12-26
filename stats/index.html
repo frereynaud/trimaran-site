@@ -95,7 +95,7 @@ const app = initializeApp(cfg), db = F.getFirestore(app), auth = A.getAuth(app);
 const $ = id => document.getElementById(id);
 const esc = t => String(t).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let ALL = [];
-const SAISON = 3; // barème des vents resserré le 25 décembre 2026 : seules les parties de la saison 3 comptent
+const SAISON = 4; // 26 déc. 2026 : mini-jeux par carte vent et objectif solo à 100 : seules les parties de la saison 4 comptent
 const DJ = p => p.dureeJeu || 0; // temps de jeu effectif, pauses exclues (secondes)
 const mn = s => { s = Math.round(s); return Math.floor(s/60)+" min "+String(s%60).padStart(2,"0"); };
 const avg = a => a.length ? a.reduce((s,x)=>s+x,0)/a.length : 0;
@@ -184,7 +184,7 @@ function draw(){
     ${row("Autres joueurs", avg(lose.map(j=>j.score)), 120, f1(avg(lose.map(j=>j.score)))+" m", "c")}
     ${row("Écart 1er – 2e", avg(gaps), 120, f1(avg(gaps))+" m")}
     ${row("Vents capturés", avg(multi.map(j=>j.vents||0)), 9, f1(avg(multi.map(j=>j.vents||0)))+" / joueur")}
-    ${P.some(p=>p.n===1) ? row("Solitaire : 90+", P.filter(p=>p.n===1 && p.joueurs[0].score>=90).length, P.filter(p=>p.n===1).length, pct(P.filter(p=>p.n===1 && p.joueurs[0].score>=90).length, P.filter(p=>p.n===1).length)+" %") : ""}
+    ${P.some(p=>p.n===1) ? row("Solitaire : 100+", P.filter(p=>p.n===1 && p.joueurs[0].score>=100).length, P.filter(p=>p.n===1).length, pct(P.filter(p=>p.n===1 && p.joueurs[0].score>=100).length, P.filter(p=>p.n===1).length)+" %") : ""}
     <p class="note">Les parties en solitaire ne comptent pas dans les moyennes par joueur.</p>`;
 
   const ns = [...new Set(P.filter(p=>p.n>1).map(p=>p.n))].sort();
