@@ -1394,7 +1394,8 @@ function autoAct(){
   else if (G.turn===0 && G.phase==="blocked"){ G.phase = "busy"; blockedGive(0, botGiveIndex(0)); }
 }
 setInterval(()=>{
-  if (!G || G.over || G.turn!==0 || !["play","give","blocked"].includes(G.phase) || !AUTO.delay) { AUTO.key = ""; return; }
+  /* jeu automatique : seulement en ligne, pour ne pas bloquer les autres joueurs ; jamais contre l'ordinateur */
+  if (!NET.on || !G || G.over || G.turn!==0 || !["play","give","blocked"].includes(G.phase) || !AUTO.delay) { AUTO.key = ""; return; }
   if (!$("ovMenu").hidden || !$("ovStart").hidden || animLeft() > 0) return;
   const k = G.tick+"-"+G.phase;
   if (k !== AUTO.key){ AUTO.key = k; AUTO.since = performance.now(); AUTO.warned = false; }
