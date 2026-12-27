@@ -993,8 +993,11 @@ function renderBoard(){
   let s = "";
   for (const key in G.board){ const e = G.board[key]; s += cardSVG(cellPts(key), e.card, e.r); }
   if (G.last && G.board[G.last]) s += `<polygon points="${polyStr(cellPts(G.last))}" fill="none" stroke="#fff" stroke-width=".03" stroke-dasharray=".06 .04" opacity=".9"/>`;
-  for (const at of G.atolls){ const [x,y] = pt(at.v);
-    s += `<circle cx="${x}" cy="${y}" r=".14" fill="none" stroke="#fff" stroke-width=".035"/><circle cx="${x}" cy="${y}" r=".07" fill="${COL[at.col]}" stroke="${LINE}" stroke-width=".015"/>`; }
+  /* marqueurs numérotés posés sur les atolls fermés, dans l'ordre de fermeture (comme dans le jeu physique) */
+  G.atolls.forEach((at, i)=>{ const [x,y] = pt(at.v), n = i + 1;
+    s += `<circle cx="${x}" cy="${y}" r=".15" fill="none" stroke="#fff" stroke-width=".03"/>`
+       + `<circle cx="${x}" cy="${y}" r=".115" fill="${LINE}" stroke="${COL[at.col]}" stroke-width=".035"/>`
+       + `<text x="${x}" y="${y + .052}" text-anchor="middle" font-family="Anton, Impact, sans-serif" font-size=".15" fill="${SAND}"${n===6||n===9?' text-decoration="underline"':''}>${n}</text>`; });
   for (const v in G.rocks){ const [x,y] = pt(v.split(",").map(Number)); s += `<circle cx="${x}" cy="${y}" r=".04" fill="#000" stroke="#fff6" stroke-width=".01"/>`; }
   const pl = G.players[G.turn];
   if (!G.over && pl.human && G.phase==="play" && ui.sel){
