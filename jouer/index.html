@@ -164,6 +164,8 @@ body.giving #board{filter:brightness(.8)}
 body.giving #handbar{border-top-color:var(--acc);box-shadow:0 -3px 18px #ff6b3d88}
 body.giving #msg{background:var(--acc);color:#14233c;font-weight:700}
 .card.unfit{opacity:.3}
+.card.out{opacity:.16}.card.out svg{filter:none}
+.fly{position:fixed;left:0;top:0;pointer-events:none;z-index:5;overflow:visible;will-change:transform}
 .card[disabled]{opacity:.35}
 .card small{display:block;text-align:center;font-size:12px;color:#bcd6ea;margin-top:2px}
 #acts{display:flex;gap:8px;justify-content:center;margin-top:6px;height:44px} /* place des boutons toujours réservée */
@@ -836,7 +838,7 @@ function afterPlace(p){
 }
 function give(p, i){
   const c = G.players[p].hand.splice(i,1)[0];
-  G.players[right(p)].hand.push(c);
+  G.players[right(p)].hand.unshift(c); /* les nouvelles cartes se rangent à gauche */
   if (G.players[p].human || G.players[right(p)].human) sfx("give");
 }
 function blockedGive(p, i){
@@ -847,7 +849,7 @@ function blockedGive(p, i){
     const k = pl.hand.length;
     G.deck.unshift(...pl.hand.splice(0));
     log(VL(pl,"Vous passez : vous donnez une carte et changez les {k} autres.","{name} passe : il donne une carte et change les {k} autres.",{k}));
-    for (let j=0;j<k && G.deck.length;j++){ const c=G.deck.pop(); if (c.t==="G"){ grain(p); break; } pl.hand.push(c); }
+    for (let j=0;j<k && G.deck.length;j++){ const c=G.deck.pop(); if (c.t==="G"){ grain(p); break; } pl.hand.unshift(c); }
     G.passes = 0;
   } else { G.passes++; log(VL(pl,"Vous donnez une carte et passez (pioche vide).","{name} donne une carte et passe (pioche vide).")); }
   if (G.passes >= G.n){ end(M(G.n===1 ? "La Mer est vide." : "Plus personne ne peut jouer.")); return; }
@@ -859,7 +861,7 @@ function finishTurn(p){
   while (pl.hand.length < (G.hs||3) && G.deck.length){
     const c = G.deck.pop();
     if (c.t==="G"){ grain(p); break; }
-    pl.hand.push(c);
+    pl.hand.unshift(c);
   }
   advance();
 }
@@ -867,6 +869,7 @@ function grain(p){
   stOk(); G.st.grains++; G.players[(p+1)%G.n].st.grains++;
   const hs = G.players.map(x=>x.hand);
   G.players.forEach((x,i)=>{ x.hand = hs[(i-1+G.n)%G.n]; });
+  if (G.n>1) MV.left = true;
   G.skip = true;
   const s = G.n===1 ? M("Grain ! Vous passez votre prochain tour.") : M("Grain ! Toutes les mains passent à gauche, {name} pioche et passe son tour.",{name:G.players[(p+1)%G.n].name});
   log(s); toast("⛈ "+T(G.n===1 ? "Grain ! Vous passez votre tour" : "Grain ! Les mains passent à gauche")); fx("grain"); tutoEv("grain");
@@ -878,7 +881,7 @@ function advance(){
   while (G.skip){
     G.skip = false;
     const pl = G.players[G.turn];
-    if (G.deck.length && (G.n>1 || pl.hand.length < G.hs)){ const c = G.deck.pop(); if (c.t==="G") grain(G.turn); else pl.hand.push(c); }
+    if (G.deck.length && (G.n>1 || pl.hand.length < G.hs)){ const c = G.deck.pop(); if (c.t==="G") grain(G.turn); else pl.hand.unshift(c); }
     log(VL(pl,"Vous piochez une carte et passez votre tour.","{name} pioche une carte et passe son tour."));
     G.turn = (G.turn+1)%G.n;
   }
@@ -997,8 +1000,8 @@ function cellPts(key){ const [t,a,b]=P(key); return verts(t,a,b).map(pt); }
 
 function renderBoard(){
   let s = "";
-  for (const key in G.board){ const e = G.board[key]; s += cardSVG(cellPts(key), e.card, e.r); }
-  if (G.last && G.board[G.last]) s += `<polygon points="${polyStr(cellPts(G.last))}" fill="none" stroke="#fff" stroke-width=".03" stroke-dasharray=".06 .04" opacity=".9"/>`;
+  for (const key in G.board){ if (MV.cells[key]) continue; /* sa carte est encore en vol */ const e = G.board[key]; s += cardSVG(cellPts(key), e.card, e.r); }
+  if (G.last && G.board[G.last] && !MV.cells[G.last]) s += `<polygon points="${polyStr(cellPts(G.last))}" fill="none" stroke="#fff" stroke-width=".03" stroke-dasharray=".06 .04" opacity=".9"/>`;
   /* marqueurs numérotés posés sur les atolls fermés, dans l'ordre de fermeture (comme dans le jeu physique) */
   G.atolls.forEach((at, i)=>{ const [x,y] = pt(at.v), n = i + 1;
     s += `<circle cx="${x}" cy="${y}" r=".15" fill="none" stroke="#fff" stroke-width=".03"/>`
@@ -1013,7 +1016,7 @@ function renderBoard(){
     /* les autres emplacements possibles (pour d'autres cartes) restent visibles et sélectionnables */
     if (G.turn===0) for (const key of new Set(allMoves(0).map(m=>m.key))) if (!rotsFor(key, card).length)
       s += `<polygon points="${polyStr(cellPts(key))}" fill="none" stroke="#ffffffb3" stroke-width=".012" stroke-dasharray=".04 .035"/>`;
-    if (ui.cell) s += cardSVG(cellPts(ui.cell), card, ui.rots[ui.ri], 'opacity=".9"');
+    if (ui.cell && !MV.cells[ui.cell]) s += cardSVG(cellPts(ui.cell), card, ui.rots[ui.ri], 'opacity=".9"');
   } else if (!G.over && pl.human && G.turn===0 && G.phase==="play" && !ui.sel){
     /* début du tour : toutes les positions possibles de la main, en pointillé fin */
     for (const key of new Set(allMoves(0).map(m=>m.key)))
@@ -1060,20 +1063,101 @@ function miniSVG(card){
 }
 function zoneFits(){ return ui.zone && !ui.sel ? sources(0).filter(x=>x.card.t!=="G" && rotsFor(ui.zone, x.card).length) : null; }
 function zoneCls(src, i){ const f = zoneFits(); if (!f) return ""; return f.some(x=>x.src===src && x.i===i) ? "fit" : "unfit"; }
+/* ================== cartes en mouvement ==================
+   La main glisse vers la droite, les nouvelles cartes entrent par la gauche ; une carte présentée sur le plateau
+   s'y rend depuis la main en changeant progressivement de taille et d'orientation. Le jeu n'attend jamais : seul l'affichage suit. */
+const MV = {prev:null, cells:{}, fly:{}, left:false, gid:-1, n:0};
+const MVMS = 420, calm = matchMedia("(prefers-reduced-motion:reduce)");
+const sig = c => c.t + (c.c ? c.c.join("") : "") + (c.flag ? "f" : "");
+function handIds(){ const pl = G.players[0], seen = {}, o = {};
+  pl.hand.forEach((c,i)=>{ const k = sig(c); seen[k] = (seen[k]||0)+1; o["h"+i] = k+"_"+seen[k]; });
+  pl.flags.forEach((f,i)=>{ o["f"+i] = "v"+f+f+f+"f"; });
+  return o; }
+/* position d'une carte à l'écran : centre du triangle, côté en pixels, angle */
+function poseHand(el){ const q = el.querySelector("svg").getBoundingClientRect(), k = q.width/1.08; return {x:q.left+.54*k, y:q.top+(.9-H/3)*k, k, a:0}; }
+function poseCell(key, r, card){ const m = $("g").getScreenCTM(); if (!m) return null;
+  const V = cellPts(key).map(p=>[p[0]*m.a+m.e, p[1]*m.d+m.f]), at = j=>V[(j-r+3)%3], A = at(0), B = at(1);
+  let a = Math.atan2(B[1]-A[1], B[0]-A[0])*180/Math.PI;
+  if (card.t!=="v" || (card.c[0]===card.c[1] && card.c[1]===card.c[2])) a -= 120*Math.round(a/120); /* carte symétrique : au plus court */
+  return {x:(V[0][0]+V[1][0]+V[2][0])/3, y:(V[0][1]+V[1][1]+V[2][1])/3, k:Math.hypot(B[0]-A[0], B[1]-A[1]), a}; }
+function poseNow(el){ const m = new DOMMatrix(getComputedStyle(el).transform), h = +el.dataset.h; return {x:m.e+h, y:m.f+h, k:Math.hypot(m.a,m.b)*+el.dataset.k, a:Math.atan2(m.b,m.a)*180/Math.PI}; }
+function fly(id, card, from, to, cell, ms, done){
+  const old = MV.fly[id]; if (old){ from = poseNow(old.el); old.end(true); }
+  if (!from || !to){ if (done) done(); return; }
+  const k = Math.max(from.k, to.k), h = k*1.2, el = document.createElementNS("http://www.w3.org/2000/svg","svg");
+  el.setAttribute("class","fly"); el.setAttribute("viewBox","-1.2 -1.2 2.4 2.4"); el.setAttribute("width",2*h); el.setAttribute("height",2*h);
+  el.dataset.k = k; el.dataset.h = h;
+  el.innerHTML = cardSVG([[-.5,H/3],[.5,H/3],[0,-2*H/3]], card, 0);
+  const tf = (p,a) => `translate(${p.x-h}px,${p.y-h}px) rotate(${a}deg) scale(${p.k/k})`;
+  const a1 = from.a + ((to.a-from.a+540)%360+360)%360 - 180;
+  el.style.transform = tf(to, a1); document.body.appendChild(el);
+  if (cell) MV.cells[cell] = (MV.cells[cell]||0)+1;
+  el.animate([{transform:tf(from,from.a)},{transform:tf(to,a1)}], {duration:ms, easing:"cubic-bezier(.45,.05,.3,1)"});
+  let over = false;
+  const end = cut => { if (over) return; over = true; clearTimeout(tm); if (MV.fly[id] && MV.fly[id].el===el) delete MV.fly[id];
+    if (cell && !--MV.cells[cell]) delete MV.cells[cell];
+    if (cut){ el.remove(); return; }
+    if (cell && G) renderBoard();
+    /* fondu très court : la vraie carte prend le relais sans à-coup */
+    if (cell){ el.animate([{opacity:1},{opacity:0}], {duration:130, fill:"forwards"}); setTimeout(()=>el.remove(), 130); } else el.remove();
+    if (done) done(); };
+  const tm = setTimeout(end, ms, false);
+  MV.fly[id] = {el, end};
+}
+function moveCards(draw){
+  const ms = MVMS*(window.__SPEED||1), still = calm.matches || document.hidden, ids = handIds(), before = {};
+  const t0 = G.st ? G.st.t0 : 0, fresh = MV.gid !== t0; MV.gid = t0; /* nouvelle partie (en ligne, G est remplacé à chaque tour) */
+  if (fresh){ MV.last = G.last; Object.values(MV.fly).forEach(f=>f.end(true)); MV.prev = null; MV.left = false; }
+  if (!still) document.querySelectorAll("#hand .card").forEach(el=>{ const b = el.getBoundingClientRect();
+    before[el.dataset.id] = {x:b.left, w:b.width, o:+getComputedStyle(el).opacity, pose:poseHand(el), out:el.classList.contains("out"), card:MV.cards && MV.cards[el.dataset.id]}; });
+  const prev = MV.prev, c = G.turn===0 && !G.over && G.phase==="play" && ui.sel && ui.cell ? selCard() : null;
+  const cur = c ? {id:ids[ui.sel.src+ui.sel.i], card:c, cell:ui.cell, r:ui.rots[ui.ri]} : null;
+  MV.prev = cur;
+  const pl = G.players[0], cards = {}; pl.hand.forEach((x,i)=>{ cards[ids["h"+i]] = x; }); if (!pl.hoisted) pl.flags.forEach((f,i)=>{ cards[ids["f"+i]] = {t:"v", c:[f,f,f], flag:true}; });
+  MV.cards = cards;
+  const left = MV.left; MV.left = false;
+  if (still){ draw(); return; }
+  const P0 = prev && poseCell(prev.cell, prev.r, prev.card), back = prev && (!cur || cur.id!==prev.id) && cards[prev.id] && !G.board[prev.cell];
+  /* la carte part vers le plateau, change d'emplacement ou tourne */
+  if (cur && (!prev || prev.id!==cur.id)){ if (before[cur.id]) fly(cur.id, cur.card, before[cur.id].pose, poseCell(cur.cell, cur.r, cur.card), cur.cell, ms); }
+  else if (cur && (prev.cell!==cur.cell || prev.r!==cur.r)) fly(cur.id, cur.card, P0, poseCell(cur.cell, cur.r, cur.card), cur.cell, prev.cell===cur.cell ? ms*.7 : ms);
+  /* cartes parties : vers le plateau (tour joué automatiquement), sinon hors de l'écran */
+  const lastE = G.last && G.board[G.last], W = innerWidth;
+  for (const id in before) if (!cards[id] && before[id].card && !(prev && prev.id===id)){
+    const b = before[id];
+    if (!fresh && lastE && MV.last!==G.last && sig(lastE.card)===sig(b.card)) fly(id, b.card, b.pose, poseCell(G.last, lastE.r, lastE.card), G.last, ms);
+    else fly(id, b.card, b.pose, {...b.pose, x: left ? -b.pose.k : W+b.pose.k}, null, ms);
+  }
+  MV.last = G.last;
+  draw();
+  const els = [...document.querySelectorAll("#hand .card")], box = els.map(el=>el.getBoundingClientRect()), isNew = els.map(el=>!before[el.dataset.id]);
+  const nw = box.filter((b,i)=>isNew[i]), dIn = nw.length ? (left ? W+12-Math.min(...nw.map(b=>b.left)) : -12-Math.max(...nw.map(b=>b.right))) : 0;
+  els.forEach((el,i)=>{ const b = before[el.dataset.id], n = box[i], ease = "cubic-bezier(.3,.1,.2,1)";
+    el.style.transformOrigin = "0 100%";
+    if (!b){ el.animate([{transform:`translateX(${dIn}px)`},{transform:"none"}], {duration:ms, easing:ease}); return; }
+    const dx = b.x-n.left, k = n.width ? b.w/n.width : 1;
+    if (Math.abs(dx)>.5 || Math.abs(k-1)>.01) el.animate([{transform:`translateX(${dx}px) scale(${k})`},{transform:"none"}], {duration:ms, easing:ease});
+    const o = +getComputedStyle(el).opacity;
+    if (back && el.dataset.id===prev.id){ el.animate([{opacity:.16},{opacity:.16, offset:.92},{opacity:o}], {duration:ms}); }
+    else if (Math.abs(b.o-o)>.02) el.animate([{opacity:b.o},{opacity:o}], {duration:ms*.6}); });
+  /* carte reprise : elle revient à sa place dans la main */
+  if (back){ const i = els.findIndex(el=>el.dataset.id===prev.id); if (i>=0){ const q = box[i], k = (q.width-4)/1.08; fly(prev.id, prev.card, P0, {x:q.left+2+.54*k, y:q.top+2+(.9-H/3)*k, k, a:0}, null, ms); } }
+}
 function renderHand(){
   const pl = G.players[0];
   const myTurn = G.turn===0 && !G.over;
+  const ids = handIds(), out = c => ids[c]===(MV.prev && MV.prev.id) ? "out" : "";
   let s = pl.hand.map((c,i)=>{
     const sel = ui.sel && ui.sel.src==="h" && ui.sel.i===i;
     let dis = !myTurn;
     if (myTurn && G.phase==="play" && c.t==="G") dis = true;
     const zc = zoneCls("h", i);
-    return `<button class="card ${sel?"sel":""} ${zc}" data-src="h" data-i="${i}" ${dis?"disabled":""} aria-label="Carte ${i+1}">${miniSVG(c)}</button>`;
+    return `<button class="card ${sel?"sel":""} ${zc} ${out("h"+i)}" data-id="${ids["h"+i]}" data-src="h" data-i="${i}" ${dis?"disabled":""} aria-label="Carte ${i+1}">${miniSVG(c)}</button>`;
   }).join("");
   if (!pl.hoisted) pl.flags.forEach((f,i)=>{
     const sel = ui.sel && ui.sel.src==="f" && ui.sel.i===i;
     const dis = !(myTurn && G.phase==="play");
-    s += `<button class="card ${sel?"sel":""} ${zoneCls("f", i)}" data-src="f" data-i="${i}" ${dis?"disabled":""} aria-label="${T("Pavillon {c_col}",{c_col:f})}" style="flex-basis:66px">${miniSVG({t:"v",c:[f,f,f],flag:true})}<small>${T(NOM[f])}</small></button>`;
+    s += `<button class="card ${sel?"sel":""} ${zoneCls("f", i)} ${out("f"+i)}" data-id="${ids["f"+i]}" data-src="f" data-i="${i}" ${dis?"disabled":""} aria-label="${T("Pavillon {c_col}",{c_col:f})}" style="flex-basis:66px">${miniSVG({t:"v",c:[f,f,f],flag:true})}<small>${T(NOM[f])}</small></button>`;
   });
   $("hand").innerHTML = s;
   const placing = myTurn && G.phase==="play" && ui.cell;
@@ -1088,7 +1172,7 @@ function renderHand(){
 function render(){ actPing();
   $("iv").textContent = G.captured+"/9";
   $("ip").textContent = G.deck.length;
-  renderPlayers(); renderHand(); renderBoard();
+  renderPlayers(); moveCards(()=>{ renderHand(); renderBoard(); });
   /* carte à donner au voisin : le plateau est un peu assombri (il reste lisible), la main et la consigne ressortent */
   document.body.classList.toggle("giving", !G.over && G.turn===0 && G.n>1 && G.players[0].human && G.players[0].hand.length>0 && (G.phase==="give" || G.phase==="blocked"));
 }
